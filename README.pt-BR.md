@@ -52,7 +52,7 @@ E o pior: **você não vê nada disso.** Um chute e um fato conferido parecem ex
 | **Mantém a posição** | Confere antes de concordar, e quando você insiste só muda a resposta se houver um motivo. |
 | **Aprende com as suas correções** | Diz qual hábito quebrou, corrige o mesmo erro em outros lugares e sugere uma lição curta para a sua própria lista. |
 | **Pergunta antes do trabalho caro, não antes de tudo** | Antes de uma imagem, vídeo, slides, um arquivo ou muito código, mostra um resumo curto (brief) com seus melhores palpites: responda "go" ou mude uma linha. Usa o que já sabe sobre você, nunca inventa um preço ou uma data, e confere o que fez antes de mostrar. |
-| **Você pode testar** | [`TRAP-TEST.md`](TRAP-TEST.md): 11 perguntas difíceis para testar com e sem ele, em qualquer app de IA, sem código. |
+| **Você pode ver a diferença** | [`EXAMPLES.md`](EXAMPLES.md): pedidos do dia a dia respondidos sem e com ele, lado a lado. |
 | **Diz quanto custa** | Cerca de 350 tokens a versão curta e cerca de 7.000 o arquivo completo. Pequeno o bastante para deixar sempre ligado. |
 
 ## Os hábitos
@@ -82,7 +82,8 @@ como é uma ótima resposta para cada tipo de pedido, e uma seção curta para a
 | Arquivo | O que é |
 |---|---|
 | [`SKILL.md`](SKILL.md) | **Os hábitos.** O arquivo completo, mais uma versão curta para apps de chat. É o original; todo o resto vem dele. |
-| [`TRAP-TEST.md`](TRAP-TEST.md) | 11 perguntas difíceis e uma folha de pontuação, para testar qualquer IA com e sem os hábitos. |
+| [`plugin.json`](plugin.json) + [`.agents/plugins/`](.agents/plugins) | Permitem que o Codex instale este repositório como plugin. |
+| [`skills/look-first/SKILL.md`](skills/look-first/SKILL.md) | Uma cópia de `SKILL.md` na pasta onde os plugins do Claude Code e do Codex procuram as skills. |
 | [`EXAMPLES.md`](EXAMPLES.md) | Antes e depois: o mesmo pedido do dia a dia respondido sem e com os hábitos. |
 | [`AGENTS.md`](AGENTS.md) | Os mesmos hábitos como arquivo de instruções, para o Codex e os muitos agentes de programação que leem `AGENTS.md`. |
 | [`.claude-plugin/`](.claude-plugin) | Permite que o Claude Code instale este repositório como plugin. |
@@ -125,8 +126,13 @@ Numa versão mais antiga, use dois passos:
 
 ### Codex
 
-O Codex lê o `AGENTS.md` do seu projeto: use os comandos de **Qualquer agente de programação**, mais abaixo. Para ter
-os hábitos em todos os projetos, instale como skill.
+Adicione como plugin e depois instale o **Look First** pelo diretório de plugins do Codex:
+
+```
+codex plugin marketplace add Moaz-Khur/look-first
+```
+
+Sem o plugin, o Codex também lê o `AGENTS.md` do seu projeto (veja **Qualquer agente de programação**, mais abaixo). Ou instale os hábitos como skill para todos os projetos:
 
 **Mac ou Linux:**
 
@@ -264,12 +270,10 @@ poupa o tempo, muito maior, de achar e corrigir uma resposta errada depois. Para
 
 ## Como contribuir
 
-- **Compartilhe sua pontuação no Trap Test:** abra uma issue com o título "Trap test: X/11 to Y/11" e a sua folha de
-  pontuação.
 - **Relate um erro que os hábitos não cobrem:** o que você perguntou, o que a IA fez e qual hábito teria evitado.
-  Os bons podem virar novas armadilhas ou exemplos.
+  Os bons podem virar novos exemplos.
 - **Traduções:** novos idiomas e correções nos existentes são bem-vindos.
-- **Mudar os hábitos:** edite `SKILL.md`. `AGENTS.md` e `.cursor/rules/look-first.mdc` são cópias dele, então
+- **Mudar os hábitos:** edite `SKILL.md`. `AGENTS.md`, `.cursor/rules/look-first.mdc` e `skills/look-first/SKILL.md` são cópias dele, então
   atualize-os na mesma mudança.
 
 ## Licença

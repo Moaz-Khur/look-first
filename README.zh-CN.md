@@ -47,7 +47,7 @@ AI 助手出错，很少是因为不够聪明。它们出错，是因为跳过�
 | **它会坚持正确的答案** | 先核实再同意；你反驳时，只有有理由才改答案。 |
 | **它从你的纠正中学习** | 它会说出自己违反了哪个习惯，修正其他地方的同类错误，并建议一条简短的教训，供你加进自己的清单。 |
 | **它在高成本的工作前才问，而不是事事都问** | 在生成图片、视频、幻灯片、文件或大段代码之前，它会给出一份简短的说明（brief），填好它的最佳猜测：回复 "go"，或者改其中一行。它会用上已经知道的关于你的信息，从不编造价格或日期，并在给你看之前先检查做出来的东西。 |
-| **你可以测试它** | [`TRAP-TEST.md`](TRAP-TEST.md)：11 道难题，在任何 AI 应用里分别在使用和不使用它的情况下试一试，不需要写代码。 |
+| **你可以看到区别** | [`EXAMPLES.md`](EXAMPLES.md)：同样的日常请求，在没有和有它时的回答，并排对比。 |
 | **它告诉你成本** | 精简版约 350 个 token，完整文件约 7,000 个。小到可以一直开着。 |
 
 ## 这些习惯
@@ -76,7 +76,8 @@ AI 助手出错，很少是因为不够聪明。它们出错，是因为跳过�
 | 文件 | 内容 |
 |---|---|
 | [`SKILL.md`](SKILL.md) | **这些习惯。** 完整文件，外加一个给聊天应用用的精简版。这是原件，其他文件都由它生成。 |
-| [`TRAP-TEST.md`](TRAP-TEST.md) | 11 道难题和一张计分卡，用来测试任何 AI 在使用和不使用这些习惯时的表现。 |
+| [`plugin.json`](plugin.json) + [`.agents/plugins/`](.agents/plugins) | 让 Codex 能把这个仓库作为插件安装。 |
+| [`skills/look-first/SKILL.md`](skills/look-first/SKILL.md) | `SKILL.md` 的副本，放在 Claude Code 和 Codex 插件查找技能的文件夹里。 |
 | [`EXAMPLES.md`](EXAMPLES.md) | 前后对比：同一个日常请求，在没有和有这些习惯时的回答。 |
 | [`AGENTS.md`](AGENTS.md) | 同样的习惯，做成指令文件，供 Codex 以及许多读取 `AGENTS.md` 的编程智能体使用。 |
 | [`.claude-plugin/`](.claude-plugin) | 让 Claude Code 能把这个仓库作为插件安装。 |
@@ -116,7 +117,13 @@ AI 助手出错，很少是因为不够聪明。它们出错，是因为跳过�
 
 ### Codex
 
-Codex 会读取项目里的 `AGENTS.md`：使用下面 **任何编程智能体** 中的命令。如果想让每个项目都用上这些习惯，就把它安装成技能。
+作为插件添加，然后在 Codex 的插件目录中安装 **Look First**：
+
+```
+codex plugin marketplace add Moaz-Khur/look-first
+```
+
+不用插件的话，Codex 也会读取项目里的 `AGENTS.md`（见下面的 **任何编程智能体**）。或者把这些习惯安装成技能，让每个项目都能用：
 
 **Mac 或 Linux：**
 
@@ -243,10 +250,9 @@ curl.exe -s https://raw.githubusercontent.com/Moaz-Khur/look-first/main/AGENTS.m
 
 ## 参与贡献
 
-- **分享你的陷阱测试成绩：** 新建一个标题为 "Trap test: X/11 to Y/11" 的 issue，附上你的计分卡。
-- **报告这些习惯没覆盖到的错误：** 你问了什么，AI 做了什么，哪个习惯本可以阻止它。好的例子可能会成为新的陷阱题或示例。
+- **报告这些习惯没覆盖到的错误：** 你问了什么，AI 做了什么，哪个习惯本可以阻止它。好的例子可能会成为新的示例。
 - **翻译：** 欢迎新增语言，也欢迎修正现有译文。
-- **修改这些习惯：** 编辑 `SKILL.md`。`AGENTS.md` 和 `.cursor/rules/look-first.mdc` 是它的副本，请在同一次修改中一并更新。
+- **修改这些习惯：** 编辑 `SKILL.md`。`AGENTS.md`、`.cursor/rules/look-first.mdc` 和 `skills/look-first/SKILL.md` 是它的副本，请在同一次修改中一并更新。
 
 ## 许可证
 

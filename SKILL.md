@@ -11,7 +11,7 @@ gives you the finished thing, and shows you what it checked.**
 One plain file. It works with any chat assistant or coding agent. Nothing to install, no scripts, nothing to run.
 
 > **Cost:** about 350 tokens for the short version, about 7,000 for this whole file.
-> **Try it:** [`TRAP-TEST.md`](TRAP-TEST.md) has 11 hard questions to try with and without it, in any AI app.
+> **See the difference:** [`EXAMPLES.md`](EXAMPLES.md) shows everyday requests answered without and with it.
 
 Most bad answers from AI do not come from a lack of intelligence. They come from skipping the cheap steps: working out
 what the person actually wants, looking at the real thing before reasoning about it, and checking the answer before
