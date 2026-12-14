@@ -1,23 +1,107 @@
-# Look First
+<p align="center">
+  <img src="assets/logo.svg" alt="Look First logo: an eye with a check mark" width="120">
+</p>
 
-**English** | [简体中文](README.zh-CN.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [日本語](README.ja.md)
+<h1 align="center">Look First</h1>
 
-**Better answers from any AI, even from short, messy questions. It works out what you mean, looks before it answers,
-gives you the finished thing, and shows you what it checked.**
+<p align="center"><strong>Better answers from any AI, even from short, messy questions. It works out what you mean, looks before it answers, gives you the finished thing, and shows you what it checked.</strong></p>
 
-One plain Markdown file. It works with any chat assistant or coding agent. Nothing to install, no scripts, no
-accounts, nothing that runs on your computer.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Moaz-Khur/look-first?style=flat" alt="License: MIT"></a>
+  <a href="https://github.com/Moaz-Khur/look-first/stargazers"><img src="https://img.shields.io/github/stars/Moaz-Khur/look-first?style=flat" alt="GitHub stars"></a>
+  <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Gemini%20CLI%20%C2%B7%20Cursor%20%C2%B7%20chat%20apps-0F7A5A?style=flat" alt="Works with Claude Code, Codex, Gemini CLI, Cursor and chat apps">
+</p>
+
+<p align="center">
+  <strong title="English">🇬🇧</strong> ·
+  <a href="README.zh-CN.md" title="简体中文">🇨🇳</a> ·
+  <a href="README.es.md" title="Español">🇪🇸</a> ·
+  <a href="README.pt-BR.md" title="Português (Brasil)">🇧🇷</a> ·
+  <a href="README.ja.md" title="日本語">🇯🇵</a>
+</p>
+
+## Quick install
+
+Paste this into your AI coding agent:
+
+```text
+Install the Look First skill from https://github.com/Moaz-Khur/look-first. Read its README and follow the install steps for the tool you are running in.
+```
+
+Using a chat app instead? Paste the **Short version** from [`SKILL.md`](SKILL.md) into your custom instructions. [All install options](#how-to-use-it).
+
+## What it does
+
+It makes any AI check before it answers: it works out what you mean, looks at the real thing, shows a short brief before costly work like images and slides, never invents facts, and marks what it actually checked.
+
+One plain Markdown file. It works with any chat assistant or coding agent. Nothing to install, no scripts, no accounts, nothing that runs on your computer.
+
+## Before and after
+
+<table>
+<tr>
+<th width="50%">Without Look First</th>
+<th width="50%">With Look First</th>
+</tr>
+<tr>
+<td valign="top">
 
 ```
-You: bought train ticket 2 may can i still get refund
+You: need slides for monday meeting about q3
+     sales
 
-AI:  Probably yes. Their refund window is 14 days [memory], and you bought the
-     ticket on 2 May [checked], so ask before 16 May to be safe.
-
-     Not checked: the company's own refund page. Rules like this change.
+AI:  (makes 15 slides with sales figures,
+     growth rates and a chart, all invented)
 ```
 
-*An answer with Look First: useful from a messy question, short, and you can see what was checked.*
+</td>
+<td valign="top">
+
+```
+You: need slides for monday meeting about q3
+     sales
+
+AI:  Before I make these: Audience: your team
+     (guess) Length: 6 slides, about 10
+     minutes (guess) Main message: how Q3
+     went, what to change Numbers: I don't
+     have your Q3 figures. Paste them; I won't
+     make any up. Reply "go", or change any
+     line.
+```
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+```
+You: bought train ticket 2 may can i still get
+     refund
+
+AI:  Yes, you can get a full refund within 14
+     days of purchase.
+```
+
+</td>
+<td valign="top">
+
+```
+You: bought train ticket 2 may can i still get
+     refund
+
+AI:  Probably yes. Their refund window is 14
+     days [memory], and you bought the ticket
+     on 2 May [checked], so ask before 16 May
+     to be safe.
+
+     Not checked: the company's own refund
+     page. Rules like this change.
+```
+
+</td>
+</tr>
+</table>
 
 ---
 
@@ -85,6 +169,7 @@ answer looks like for each kind of request, and a short section for coding agent
 | [`gemini-extension.json`](gemini-extension.json) | Lets Gemini CLI install this repository as an extension. |
 | [`.cursor/rules/look-first.mdc`](.cursor/rules/look-first.mdc) | The same habits as a Cursor rule. |
 | [`LICENSE`](LICENSE) | MIT: free to use, copy, change and share. |
+| [`assets/`](assets) | The logo. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to translate, add an example or report a mistake. |
 | `README.*.md` | This page in Chinese, Spanish, Portuguese (Brazil) and Japanese. |
 

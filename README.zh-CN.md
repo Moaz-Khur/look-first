@@ -1,23 +1,101 @@
-# Look First
+<p align="center">
+  <img src="assets/logo.svg" alt="Look First 标志：一只带对勾的眼睛" width="120">
+</p>
 
-[English](README.md) | **简体中文** | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [日本語](README.ja.md)
+<h1 align="center">Look First</h1>
 
-**让任何 AI 给出更好的回答，哪怕你的问题又短又乱。它会弄清你的意思，先看再答，直接给你成品，并让你看到它核实了什么。**
+<p align="center"><strong>让任何 AI 给出更好的回答，哪怕你的问题又短又乱。它会弄清你的意思，先看再答，直接给你成品，并让你看到它核实了什么。</strong></p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Moaz-Khur/look-first?style=flat" alt="License: MIT"></a>
+  <a href="https://github.com/Moaz-Khur/look-first/stargazers"><img src="https://img.shields.io/github/stars/Moaz-Khur/look-first?style=flat" alt="GitHub stars"></a>
+  <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Gemini%20CLI%20%C2%B7%20Cursor%20%C2%B7%20chat%20apps-0F7A5A?style=flat" alt="Works with Claude Code, Codex, Gemini CLI, Cursor and chat apps">
+</p>
+
+<p align="center">
+  <a href="README.md" title="English">🇬🇧</a> ·
+  <strong title="简体中文">🇨🇳</strong> ·
+  <a href="README.es.md" title="Español">🇪🇸</a> ·
+  <a href="README.pt-BR.md" title="Português (Brasil)">🇧🇷</a> ·
+  <a href="README.ja.md" title="日本語">🇯🇵</a>
+</p>
+
+## 快速安装
+
+把这段话粘贴给你的 AI 编程智能体：
+
+```text
+Install the Look First skill from https://github.com/Moaz-Khur/look-first. Read its README and follow the install steps for the tool you are running in.
+```
+
+用的是聊天应用？把 [`SKILL.md`](SKILL.md) 里的 **Short version**（精简版）粘贴到自定义指令中。[查看全部安装方式](#怎么用)。
+
+## 它能做什么
+
+它让任何 AI 先核实再回答。它会弄清你的意思，先看真实的东西，在生成图片、幻灯片等高成本内容前先给出简短说明，从不编造事实，并标出它真正核实过的内容。
 
 一个普通的 Markdown 文件。适用于任何聊天助手或编程智能体。无需安装，没有脚本，不用注册账号，不会在你的电脑上运行任何东西。
 
-```
-你：5月2号买的火车票 还能退吗
-
-AI：多半可以。他们的退票期限是 14 天 [memory]，你是 5 月 2 日买的
-    [checked]，所以为了稳妥，在 5 月 16 日前申请。
-
-    Not checked: 这家公司自己的退票页面。这类规则会变。
-```
-
-*使用 Look First 的回答：问题再乱也有用，回答简短，而且你能看到哪些核实过。*
-
 > 习惯文件 [`SKILL.md`](SKILL.md) 是英文的。AI 能读懂英文指令，并照样用你的语言回答你。`[checked]`、`[search]`、`[memory]`、`[guess]` 这些标签保持英文。
+
+## 前后对比
+
+<table>
+<tr>
+<th width="50%">不用 Look First</th>
+<th width="50%">使用 Look First</th>
+</tr>
+<tr>
+<td valign="top">
+
+```
+你：周一开会要用的第三季度销售幻灯片
+
+AI：（做了 15 张幻灯片，里面的销售数字、增长率
+    和图表全是编的）
+```
+
+</td>
+<td valign="top">
+
+```
+你：周一开会要用的第三季度销售幻灯片
+
+AI：做之前先确认：听众：你的团队（猜测）长度：
+    6 张，约 10 分钟（猜测）核心信息：第三季度
+    的情况，第四季度要改什么数字：我没有你的第
+    三季度数据。发给我就用；我不会编造。回复 "
+    go"，或修改任意一行。
+```
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+```
+你：5月2号买的火车票还能退吗
+
+AI：可以，购买后 14 天内都能全额退款。
+```
+
+</td>
+<td valign="top">
+
+```
+你：5月2号买的火车票还能退吗
+
+AI：多半可以。他们的退票期限是 14 天 [memory]，
+    你是 5 月 2 日买的 [checked]，所以为了稳妥，
+    在 5 月 16 日前申请。
+
+    Not checked: 这家公司自己的退票页面。这类
+    规则会变。
+```
+
+</td>
+</tr>
+</table>
 
 ---
 
@@ -84,6 +162,7 @@ AI 助手出错，很少是因为不够聪明。它们出错，是因为跳过�
 | [`gemini-extension.json`](gemini-extension.json) | 让 Gemini CLI 能把这个仓库作为扩展安装。 |
 | [`.cursor/rules/look-first.mdc`](.cursor/rules/look-first.mdc) | 同样的习惯，做成 Cursor 规则。 |
 | [`LICENSE`](LICENSE) | MIT：可以免费使用、复制、修改和分享。 |
+| [`assets/`](assets) | 标志图片。 |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | 如何翻译、添加示例或报告错误。 |
 | `README.*.md` | 本页的中文、西班牙文、葡萄牙文（巴西）和日文版本。 |
 

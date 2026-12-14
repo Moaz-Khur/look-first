@@ -1,23 +1,109 @@
-# Look First
+<p align="center">
+  <img src="assets/logo.svg" alt="Look First のロゴ：チェックマーク付きの目" width="120">
+</p>
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | **日本語**
+<h1 align="center">Look First</h1>
 
-**短くて雑な質問でも、どんな AI からでもより良い回答を。言いたいことを読み取り、答える前に確かめ、完成したものを渡し、何を確認したかを見せてくれます。**
+<p align="center"><strong>短くて雑な質問でも、どんな AI からでもより良い回答を。言いたいことを読み取り、答える前に確かめ、完成したものを渡し、何を確認したかを見せてくれます。</strong></p>
 
-ただの Markdown ファイル 1 つ。どのチャットアシスタントでもコーディングエージェントでも使えます。インストール不要、スクリプトなし、アカウント不要、あなたのコンピューターで何かが動くこともありません。
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Moaz-Khur/look-first?style=flat" alt="License: MIT"></a>
+  <a href="https://github.com/Moaz-Khur/look-first/stargazers"><img src="https://img.shields.io/github/stars/Moaz-Khur/look-first?style=flat" alt="GitHub stars"></a>
+  <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Gemini%20CLI%20%C2%B7%20Cursor%20%C2%B7%20chat%20apps-0F7A5A?style=flat" alt="Works with Claude Code, Codex, Gemini CLI, Cursor and chat apps">
+</p>
 
+<p align="center">
+  <a href="README.md" title="English">🇬🇧</a> ·
+  <a href="README.zh-CN.md" title="简体中文">🇨🇳</a> ·
+  <a href="README.es.md" title="Español">🇪🇸</a> ·
+  <a href="README.pt-BR.md" title="Português (Brasil)">🇧🇷</a> ·
+  <strong title="日本語">🇯🇵</strong>
+</p>
+
+## クイックインストール
+
+AI コーディングエージェントにこれを貼り付けます：
+
+```text
+Install the Look First skill from https://github.com/Moaz-Khur/look-first. Read its README and follow the install steps for the tool you are running in.
 ```
-あなた：5月2日に買った電車のきっぷ まだ払い戻しできる？
 
-AI：  たぶんできます。払い戻し期限は 14 日 [memory]、購入日は 5 月 2 日
-      [checked] なので、念のため 5 月 16 日までに申し込んでください。
+チャットアプリを使っているなら、[`SKILL.md`](SKILL.md) の **Short version**（短縮版）をカスタム指示に貼り付けてください。[すべてのインストール方法](#使い方)。
 
-      Not checked: その会社自身の払い戻しページ。こうした規則は変わります。
-```
+## 何をするか
 
-*Look First を使った回答：雑な質問でも役に立ち、短く、何を確認したかが見えます。*
+どんな AI にも、答える前に確かめさせます。言いたいことを読み取り、実物を見て、画像やスライドのようにコストのかかる作業の前には短い確認メモを見せ、事実を作り上げず、実際に確認したことに印を付けます。
+
+**短くて雑な質問でも、どんな AI からでもより良い回答を。言いたいことを読み取り、答える前に確かめ、完成したものを渡し、何を確認したかを見せてくれます。**  ただの Markdown ファイル 1 つ。どのチャットアシスタントでもコーディングエージェントでも使えます。インストール不要、スクリプトなし、アカウント不要、あなたのコンピューターで何かが動くこともありません。
 
 > 習慣ファイル [`SKILL.md`](SKILL.md) は英語で書かれています。AI は英語の指示を理解し、そのままあなたの言語で答えてくれます。`[checked]`、`[search]`、`[memory]`、`[guess]` のタグは英語のままです。
+
+## ビフォー・アフター
+
+<table>
+<tr>
+<th width="50%">Look First なし</th>
+<th width="50%">Look First あり</th>
+</tr>
+<tr>
+<td valign="top">
+
+```
+あなた：月曜の会議用に第3四半期の売上スライド
+        ほしい
+
+AI：  （売上の数字、成長率、グラフ入りのスライ
+      ドを 15 枚作る。すべて作り話）
+```
+
+</td>
+<td valign="top">
+
+```
+あなた：月曜の会議用に第3四半期の売上スライド
+        ほしい
+
+AI：  作る前に確認です：対象：あなたのチーム（
+      推測）長さ：6 枚、約 10 分（推測）要点：
+      第3四半期の結果と、第4四半期に変えること
+      数字：第3四半期のデータがありません。送
+      ってもらえれば使います。作り話はしません
+      。「go」と返すか、どの行でも直してくださ
+      い。
+```
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+```
+あなた：5月2日に買った電車のきっぷまだ払い戻し
+        できる？
+
+AI：  はい、購入から 14 日以内なら全額払い戻し
+      できます。
+```
+
+</td>
+<td valign="top">
+
+```
+あなた：5月2日に買った電車のきっぷまだ払い戻し
+        できる？
+
+AI：  たぶんできます。払い戻し期限は 14 日
+      [memory]、購入日は 5 月 2 日 [checked]
+      なので、念のため 5 月 16 日までに申し込
+      んでください。
+
+      Not checked: その会社自身の払い戻しペー
+      ジ。こうした規則は変わります。
+```
+
+</td>
+</tr>
+</table>
 
 ---
 
@@ -84,6 +170,7 @@ AI アシスタントが間違えるのは、賢さが足りないからでは�
 | [`gemini-extension.json`](gemini-extension.json) | Gemini CLI がこのリポジトリを拡張機能としてインストールできるようにします。 |
 | [`.cursor/rules/look-first.mdc`](.cursor/rules/look-first.mdc) | 同じ習慣を Cursor のルールにしたもの。 |
 | [`LICENSE`](LICENSE) | MIT：自由に使用、複製、変更、共有できます。 |
+| [`assets/`](assets) | ロゴ。 |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | 翻訳、例の追加、間違いの報告のしかた。 |
 | `README.*.md` | このページの中国語版、スペイン語版、ポルトガル語（ブラジル）版、日本語版。 |
 

@@ -1,28 +1,113 @@
-# Look First
+<p align="center">
+  <img src="assets/logo.svg" alt="Logo de Look First: un ojo con una marca de verificación" width="120">
+</p>
 
-[English](README.md) | [简体中文](README.zh-CN.md) | **Español** | [Português (Brasil)](README.pt-BR.md) | [日本語](README.ja.md)
+<h1 align="center">Look First</h1>
 
-**Mejores respuestas de cualquier IA, incluso con preguntas cortas y desordenadas. Entiende lo que quieres decir, mira
-antes de responder, te da el resultado terminado y te muestra lo que comprobó.**
+<p align="center"><strong>Mejores respuestas de cualquier IA, incluso con preguntas cortas y desordenadas. Entiende lo que quieres decir, mira antes de responder, te da el resultado terminado y te muestra lo que comprobó.</strong></p>
 
-Un archivo Markdown sencillo. Funciona con cualquier asistente de chat o agente de programación. Nada que instalar, sin
-scripts, sin cuentas, nada que se ejecute en tu ordenador.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Moaz-Khur/look-first?style=flat" alt="License: MIT"></a>
+  <a href="https://github.com/Moaz-Khur/look-first/stargazers"><img src="https://img.shields.io/github/stars/Moaz-Khur/look-first?style=flat" alt="GitHub stars"></a>
+  <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Gemini%20CLI%20%C2%B7%20Cursor%20%C2%B7%20chat%20apps-0F7A5A?style=flat" alt="Works with Claude Code, Codex, Gemini CLI, Cursor and chat apps">
+</p>
 
+<p align="center">
+  <a href="README.md" title="English">🇬🇧</a> ·
+  <a href="README.zh-CN.md" title="简体中文">🇨🇳</a> ·
+  <strong title="Español">🇪🇸</strong> ·
+  <a href="README.pt-BR.md" title="Português (Brasil)">🇧🇷</a> ·
+  <a href="README.ja.md" title="日本語">🇯🇵</a>
+</p>
+
+## Instalación rápida
+
+Pega esto en tu agente de programación con IA:
+
+```text
+Install the Look First skill from https://github.com/Moaz-Khur/look-first. Read its README and follow the install steps for the tool you are running in.
 ```
-Tú:  compre billete de tren el 2 de mayo todavia me devuelven el dinero
 
-IA:  Probablemente sí. Su plazo de reembolso es de 14 días [memory], y
-     compraste el billete el 2 de mayo [checked], así que pídelo antes
-     del 16 de mayo para ir sobre seguro.
+¿Usas una app de chat? Pega la **Short version** (versión corta) de [`SKILL.md`](SKILL.md) en tus instrucciones personalizadas. [Todas las formas de instalarlo](#cómo-usarlo).
 
-     Not checked: la página de reembolsos de la propia empresa. Estas
-     reglas cambian.
-```
+## Qué hace
 
-*Una respuesta con Look First: útil aunque la pregunta sea desordenada, corta, y puedes ver qué se comprobó.*
+Hace que cualquier IA compruebe antes de responder. Entiende lo que quieres decir, mira lo real, muestra un resumen breve antes del trabajo costoso como imágenes y diapositivas, nunca inventa datos y marca lo que de verdad comprobó.
+
+Un archivo Markdown sencillo. Funciona con cualquier asistente de chat o agente de programación. Nada que instalar, sin scripts, sin cuentas, nada que se ejecute en tu ordenador.
 
 > El archivo de hábitos, [`SKILL.md`](SKILL.md), está en inglés. La IA entiende instrucciones en inglés y te sigue
 > respondiendo en tu idioma. Las etiquetas `[checked]`, `[search]`, `[memory]` y `[guess]` se quedan en inglés.
+
+## Antes y después
+
+<table>
+<tr>
+<th width="50%">Sin Look First</th>
+<th width="50%">Con Look First</th>
+</tr>
+<tr>
+<td valign="top">
+
+```
+Tú:  necesito diapositivas para la reunion del
+     lunes sobre ventas del T3
+
+IA:  (hace 15 diapositivas con cifras de
+     ventas, crecimiento y un gráfico, todo
+     inventado)
+```
+
+</td>
+<td valign="top">
+
+```
+Tú:  necesito diapositivas para la reunion del
+     lunes sobre ventas del T3
+
+IA:  Antes de hacerlas: Público: tu equipo
+     (suposición) Duración: 6 diapositivas,
+     unos 10 minutos Mensaje: cómo fue el T3 y
+     qué cambiar Cifras: no tengo tus datos
+     del T3. Pásamelos; no voy a inventar
+     ninguno. Responde "go", o cambia
+     cualquier línea.
+```
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+```
+Tú:  compre billete de tren el 2 de mayo
+     todavia me devuelven el dinero
+
+IA:  Sí, puedes pedir el reembolso completo
+     dentro de los 14 días posteriores a la
+     compra.
+```
+
+</td>
+<td valign="top">
+
+```
+Tú:  compre billete de tren el 2 de mayo
+     todavia me devuelven el dinero
+
+IA:  Probablemente sí. Su plazo de reembolso
+     es de 14 días [memory], y compraste el
+     billete el 2 de mayo [checked], así que
+     pídelo antes del 16 de mayo para ir sobre
+     seguro.
+
+     Not checked: la página de reembolsos de
+     la propia empresa. Estas reglas cambian.
+```
+
+</td>
+</tr>
+</table>
 
 ---
 
@@ -91,6 +176,7 @@ tabla de cómo es una gran respuesta para cada tipo de petición, y una sección
 | [`gemini-extension.json`](gemini-extension.json) | Permite a Gemini CLI instalar este repositorio como extensión. |
 | [`.cursor/rules/look-first.mdc`](.cursor/rules/look-first.mdc) | Los mismos hábitos como regla de Cursor. |
 | [`LICENSE`](LICENSE) | MIT: libre para usar, copiar, cambiar y compartir. |
+| [`assets/`](assets) | El logo. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Cómo traducir, añadir un ejemplo o informar de un error. |
 | `README.*.md` | Esta página en chino, español, portugués (Brasil) y japonés. |
 
