@@ -85,6 +85,7 @@ answer looks like for each kind of request, and a short section for coding agent
 | [`gemini-extension.json`](gemini-extension.json) | Lets Gemini CLI install this repository as an extension. |
 | [`.cursor/rules/look-first.mdc`](.cursor/rules/look-first.mdc) | The same habits as a Cursor rule. |
 | [`LICENSE`](LICENSE) | MIT: free to use, copy, change and share. |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to translate, add an example or report a mistake. |
 | `README.*.md` | This page in Chinese, Spanish, Portuguese (Brazil) and Japanese. |
 
 ---
@@ -260,6 +261,8 @@ of the file is enough:
 
 ## Contributing
 
+- **Start here:** [`CONTRIBUTING.md`](CONTRIBUTING.md) explains how to translate, add an example or report a mistake.
+  New? Pick an issue labelled `good first issue`.
 - **Report a mistake the habits don't cover:** what you asked, what the AI did, and which habit would have stopped
   it. Good ones may become new examples.
 - **Translations:** new languages and fixes to the existing ones are welcome.

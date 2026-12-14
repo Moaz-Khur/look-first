@@ -84,6 +84,7 @@ AI 助手出错，很少是因为不够聪明。它们出错，是因为跳过�
 | [`gemini-extension.json`](gemini-extension.json) | 让 Gemini CLI 能把这个仓库作为扩展安装。 |
 | [`.cursor/rules/look-first.mdc`](.cursor/rules/look-first.mdc) | 同样的习惯，做成 Cursor 规则。 |
 | [`LICENSE`](LICENSE) | MIT：可以免费使用、复制、修改和分享。 |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | 如何翻译、添加示例或报告错误。 |
 | `README.*.md` | 本页的中文、西班牙文、葡萄牙文（巴西）和日文版本。 |
 
 ---
@@ -250,6 +251,7 @@ curl.exe -s https://raw.githubusercontent.com/Moaz-Khur/look-first/main/AGENTS.m
 
 ## 参与贡献
 
+- **从这里开始：** [`CONTRIBUTING.md`](CONTRIBUTING.md) 说明了如何翻译、添加示例或报告错误。新来的？挑一个带 `good first issue` 标签的 issue。
 - **报告这些习惯没覆盖到的错误：** 你问了什么，AI 做了什么，哪个习惯本可以阻止它。好的例子可能会成为新的示例。
 - **翻译：** 欢迎新增语言，也欢迎修正现有译文。
 - **修改这些习惯：** 编辑 `SKILL.md`。`AGENTS.md`、`.cursor/rules/look-first.mdc` 和 `skills/look-first/SKILL.md` 是它的副本，请在同一次修改中一并更新。

@@ -91,6 +91,7 @@ tabla de cómo es una gran respuesta para cada tipo de petición, y una sección
 | [`gemini-extension.json`](gemini-extension.json) | Permite a Gemini CLI instalar este repositorio como extensión. |
 | [`.cursor/rules/look-first.mdc`](.cursor/rules/look-first.mdc) | Los mismos hábitos como regla de Cursor. |
 | [`LICENSE`](LICENSE) | MIT: libre para usar, copiar, cambiar y compartir. |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Cómo traducir, añadir un ejemplo o informar de un error. |
 | `README.*.md` | Esta página en chino, español, portugués (Brasil) y japonés. |
 
 ---
@@ -273,6 +274,8 @@ basta con la **Quick version** (versión rápida) que hay cerca del principio de
 
 ## Contribuir
 
+- **Empieza aquí:** [`CONTRIBUTING.md`](CONTRIBUTING.md) explica cómo traducir, añadir un ejemplo o informar de un error.
+  ¿Eres nuevo? Elige un issue con la etiqueta `good first issue`.
 - **Informa de un error que los hábitos no cubren:** qué preguntaste, qué hizo la IA y qué hábito lo habría evitado.
   Los buenos pueden convertirse en nuevos ejemplos.
 - **Traducciones:** son bienvenidos nuevos idiomas y correcciones a los existentes.

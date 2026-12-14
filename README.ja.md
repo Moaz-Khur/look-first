@@ -84,6 +84,7 @@ AI アシスタントが間違えるのは、賢さが足りないからでは�
 | [`gemini-extension.json`](gemini-extension.json) | Gemini CLI がこのリポジトリを拡張機能としてインストールできるようにします。 |
 | [`.cursor/rules/look-first.mdc`](.cursor/rules/look-first.mdc) | 同じ習慣を Cursor のルールにしたもの。 |
 | [`LICENSE`](LICENSE) | MIT：自由に使用、複製、変更、共有できます。 |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | 翻訳、例の追加、間違いの報告のしかた。 |
 | `README.*.md` | このページの中国語版、スペイン語版、ポルトガル語（ブラジル）版、日本語版。 |
 
 ---
@@ -250,6 +251,7 @@ curl.exe -s https://raw.githubusercontent.com/Moaz-Khur/look-first/main/AGENTS.m
 
 ## 貢献するには
 
+- **まずはここから：** [`CONTRIBUTING.md`](CONTRIBUTING.md) に、翻訳、例の追加、間違いの報告のしかたがあります。初めての方は `good first issue` ラベルの issue を選んでください。
 - **習慣でカバーできていない間違いを報告：** 何を頼んだか、AI が何をしたか、どの習慣なら防げたか。良いものは新しい例になるかもしれません。
 - **翻訳：** 新しい言語の追加も、既存の翻訳の修正も歓迎します。
 - **習慣を変えるとき：** `SKILL.md` を編集してください。`AGENTS.md`、`.cursor/rules/look-first.mdc`、`skills/look-first/SKILL.md` はその写しなので、同じ変更の中で一緒に更新してください。
