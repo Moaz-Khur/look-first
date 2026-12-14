@@ -1,0 +1,18 @@
+{
+  "name": "look-first",
+  "description": "Working habits for any AI assistant or coding agent: work out what a short or messy request means, use what is already known about the user, show a short brief before costly work, look before answering, give the finished thing, check it before sending, and show what was checked.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Moaz-Khur"
+  },
+  "license": "MIT",
+  "keywords": [
+    "habits",
+    "accuracy",
+    "verification",
+    "coding",
+    "writing",
+    "research"
+  ],
+  "skills": "."
+}
