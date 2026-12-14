@@ -6,7 +6,7 @@ gives you the finished thing, and shows you what it checked.**
 One plain file. It works with any chat assistant or coding agent. Nothing to install, no scripts, nothing to run.
 
 > **Cost:** about 350 tokens for the short version, about 7,000 for this whole file.
-> **See the difference:** [`EXAMPLES.md`](EXAMPLES.md) shows everyday requests answered without and with it.
+> **See the difference:** [`EXAMPLES.md`](https://github.com/Moaz-Khur/look-first/blob/main/EXAMPLES.md) shows everyday requests answered without and with it.
 
 Most bad answers from AI do not come from a lack of intelligence. They come from skipping the cheap steps: working out
 what the person actually wants, looking at the real thing before reasoning about it, and checking the answer before
@@ -418,7 +418,7 @@ These add to the habits above; they don't replace them.
 - **Reproduce the bug first:** watch the test fail, then pass.
 - **When a new test fails, check the test first:** does it really reach the thing it tests?
 - **Run every check the push will run:** tests, linter, secret scan, build.
-- **Save each proven step** (commit) instead of carrying a big pile of unsaved changes.
+- **Save each proven step** instead of carrying a big pile of unsaved changes: commit when the user or the project asks for commits; otherwise keep the steps small and say what changed.
 - **Read the final diff.** Every changed line should trace back to the request; anything else comes out.
 - **In a project with a lessons file, add each lesson there** once the user agrees (section 12).
 
