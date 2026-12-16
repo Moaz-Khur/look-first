@@ -4,7 +4,7 @@
 
 <h1 align="center">Look First</h1>
 
-<p align="center"><strong>どんな AI にも、答える前に確かめさせ、何を確認したかを示させる、1 つの Markdown ファイル。</strong></p>
+<p align="center"><strong>大胆で正直、要点だけを答える AI。</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Moaz-Khur/look-first?style=flat" alt="License: MIT"></a>

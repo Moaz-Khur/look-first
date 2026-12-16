@@ -4,7 +4,7 @@
 
 <h1 align="center">Look First</h1>
 
-<p align="center"><strong>Eine Markdown-Datei, die jede KI dazu bringt, vor dem Antworten hinzusehen und zu zeigen, was sie geprüft hat.</strong></p>
+<p align="center"><strong>Eine mutige, ehrliche KI, die auf den Punkt kommt.</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Moaz-Khur/look-first?style=flat" alt="License: MIT"></a>
