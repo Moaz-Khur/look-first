@@ -154,7 +154,7 @@ AI 助手出错，很少是因为不够聪明。它们出错，是因为跳过�
 
 | 文件 | 内容 |
 |---|---|
-| [`SKILL.md`](SKILL.md) | **这些习惯。** 完整文件，外加一个给聊天应用用的精简版。这是原件，其他文件都由它生成。 |
+| [`LOOK-FIRST-FULL.md`](LOOK-FIRST-FULL.md) | **这些习惯。** 完整文件，外加一个给聊天应用用的精简版。这是原件，其他文件都由它生成。 |
 | [`plugin.json`](plugin.json) + [`.agents/plugins/`](.agents/plugins) | 让 Codex 能把这个仓库作为插件安装。 |
 | [`skills/look-first/SKILL.md`](skills/look-first/SKILL.md) | `SKILL.md` 的副本，放在 Claude Code 和 Codex 插件查找技能的文件夹里。 |
 | [`EXAMPLES.md`](EXAMPLES.md) | 前后对比：同一个日常请求，在没有和有这些习惯时的回答。 |
@@ -209,13 +209,13 @@ codex plugin marketplace add Moaz-Khur/look-first
 **Mac 或 Linux：**
 
 ```bash
-mkdir -p ~/.agents/skills/look-first && curl -o ~/.agents/skills/look-first/SKILL.md https://raw.githubusercontent.com/Moaz-Khur/look-first/main/SKILL.md
+mkdir -p ~/.agents/skills/look-first && curl -o ~/.agents/skills/look-first/SKILL.md https://raw.githubusercontent.com/Moaz-Khur/look-first/main/SKILL.md && curl -o ~/.agents/skills/look-first/LOOK-FIRST-FULL.md https://raw.githubusercontent.com/Moaz-Khur/look-first/main/LOOK-FIRST-FULL.md
 ```
 
 **Windows (PowerShell)：**
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\.agents\skills\look-first" | Out-Null; curl.exe -o "$HOME\.agents\skills\look-first\SKILL.md" https://raw.githubusercontent.com/Moaz-Khur/look-first/main/SKILL.md
+New-Item -ItemType Directory -Force "$HOME\.agents\skills\look-first" | Out-Null; curl.exe -o "$HOME\.agents\skills\look-first\SKILL.md" https://raw.githubusercontent.com/Moaz-Khur/look-first/main/SKILL.md; curl.exe -o "$HOME\.agents\skills\look-first\LOOK-FIRST-FULL.md" https://raw.githubusercontent.com/Moaz-Khur/look-first/main/LOOK-FIRST-FULL.md
 ```
 
 ### Gemini CLI
@@ -274,13 +274,19 @@ curl.exe -s https://raw.githubusercontent.com/Moaz-Khur/look-first/main/AGENTS.m
 
 如果你的智能体读取别的文件名，就用那个名字保存。
 
+**固定版本（可选）：** 上面的命令总是下载最新的 `main`。要停留在已发布的版本上，把 URL 中的 `main` 换成它的标签，例如 `v1.0.0`：
+
+```bash
+curl -o AGENTS.md https://raw.githubusercontent.com/Moaz-Khur/look-first/v1.0.0/AGENTS.md
+```
+
 ### 在其他支持技能（skills）的工具中
 
-把 `SKILL.md` 放进工具的技能文件夹里一个名为 `look-first` 的文件夹中。文件顶部两条 `---` 之间的几行告诉工具什么时候使用它。不支持技能的工具会把它们当作普通文本读取。
+把 `SKILL.md` 和 `LOOK-FIRST-FULL.md` 放进工具的技能文件夹里一个名为 `look-first` 的文件夹中。文件顶部两条 `---` 之间的几行告诉工具什么时候使用它。不支持技能的工具会把它们当作普通文本读取。
 
 ### 在任何 AI 中临时用一次
 
-在对话开头粘贴整个 `SKILL.md`，然后写："在这个对话中遵循这些习惯。"
+在对话开头粘贴整个 `LOOK-FIRST-FULL.md`，然后写："在这个对话中遵循这些习惯。"
 
 ---
 
@@ -334,7 +340,7 @@ curl.exe -s https://raw.githubusercontent.com/Moaz-Khur/look-first/main/AGENTS.m
 - **从这里开始：** [`CONTRIBUTING.md`](CONTRIBUTING.md) 说明了如何翻译、添加示例或报告错误。新来的？挑一个带 `good first issue` 标签的 issue。
 - **报告这些习惯没覆盖到的错误：** 你问了什么，AI 做了什么，哪个习惯本可以阻止它。好的例子可能会成为新的示例。
 - **翻译：** 欢迎新增语言，也欢迎修正现有译文。
-- **修改这些习惯：** 编辑 `SKILL.md`。`AGENTS.md`、`.cursor/rules/look-first.mdc` 和 `skills/look-first/SKILL.md` 是它的副本，请在同一次修改中一并更新。
+- **修改这些习惯：** 编辑 `LOOK-FIRST-FULL.md`。`SKILL.md`、`AGENTS.md`、`.cursor/rules/look-first.mdc` 和 `skills/look-first/SKILL.md` 是它的副本，请在同一次修改中一并更新。
 
 ## 许可证
 

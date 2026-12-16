@@ -12,4 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 .github/check.py
+      - name: Short version length
+        run: python3 .github/check.py
+      - name: Copies and translations in sync
+        run: python3 scripts/sync.py --check
+      - name: Relative links and anchors
+        run: python3 scripts/check_links.py
+      - name: Eval prompts
+        run: python3 evals/validate.py
+      - name: Eval harness tests
+        run: python3 -m unittest discover -s evals -p "test_*.py" -v
+      - name: Eval harness dry run
+        run: python3 evals/run.py --dry-run

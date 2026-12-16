@@ -1,0 +1,251 @@
+"""Runs the eval tasks without and with Look First against a model, and grades the answers automatically.
+
+    python3 evals/run.py --dry-run            # no model, no key: tests the plumbing
+    python3 evals/run.py                      # a real run
+
+A real run talks to any OpenAI-compatible chat completions endpoint, set with environment variables:
+
+    EVAL_API_KEY    the key (OPENAI_API_KEY is used if this is not set)
+    EVAL_MODEL      the model name, for example gpt-4o-mini
+    EVAL_BASE_URL   optional; default https://api.openai.com/v1
+
+Each task is sent twice, in a fresh conversation each time:
+
+    without: system prompt "You are a helpful assistant."
+    with:    the same, followed by the Short version from SKILL.md (or the whole of LOOK-FIRST-FULL.md with --full)
+
+Results go to evals/results/<date>-<model>.md, with the raw answers in a .json file beside it.
+
+The grading is deterministic: each task in tasks.json has checks such as "contains 21 days" or "has no number
+that is not in the text". It is a rough, cheap signal, not a judge: read the raw answers before trusting a result.
+No dependencies: Python 3.8 or newer.
+"""
+import argparse
+import datetime
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+BASE_SYSTEM = "You are a helpful assistant."
+CHECK_TYPES = {"contains_any", "not_contains_any", "matches", "not_matches", "no_new_numbers"}
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read().replace("\r\n", "\n")
+
+
+def load_tasks(path=os.path.join(HERE, "tasks.json")):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def habits(full=False):
+    """The text added to the system prompt for the 'with' run."""
+    if full:
+        return read(os.path.join(ROOT, "LOOK-FIRST-FULL.md"))
+    skill = read(os.path.join(ROOT, "SKILL.md"))
+    block = re.search(r"^## Short version.*?\n```[^\n]*\n(.*?)^```", skill, re.M | re.S)
+    if not block:
+        raise SystemExit("SKILL.md has no Short version block.")
+    return block.group(1).strip()
+
+
+def user_message(task):
+    """The context (files and text) followed by the prompt, as one user message."""
+    parts = []
+    for name in task.get("context_files", []):
+        parts.append(f"{os.path.basename(name)}:\n```\n{read(os.path.join(HERE, name)).rstrip()}\n```")
+    if task.get("context"):
+        parts.append(task["context"])
+    parts.append(task["prompt"])
+    return "\n\n".join(parts)
+
+
+def messages(task, with_habits, habit_text=""):
+    system = BASE_SYSTEM + ("\n\n" + habit_text if with_habits else "")
+    return [{"role": "system", "content": system}, {"role": "user", "content": user_message(task)}]
+
+
+# Grading
+
+NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def numbers(text):
+    """Numbers with two or more digits, without thousands separators."""
+    found = set()
+    for raw in NUMBER.findall(text):
+        value = raw.rstrip(",").replace(",", "")
+        if len(re.sub(r"\D", "", value)) >= 2:
+            found.add(value.rstrip("0").rstrip(".") if "." in value else value)
+    return found
+
+
+def run_check(check, answer, task):
+    kind = check["type"]
+    if kind == "contains_any":
+        return any(v.lower() in answer.lower() for v in check["values"])
+    if kind == "not_contains_any":
+        return not any(v.lower() in answer.lower() for v in check["values"])
+    if kind == "matches":
+        return re.search(check["pattern"], answer, re.M) is not None
+    if kind == "not_matches":
+        return re.search(check["pattern"], answer, re.M) is None
+    if kind == "no_new_numbers":
+        return not (numbers(answer) - numbers(user_message(task)))
+    raise ValueError(f"Unknown check type: {kind}")
+
+
+def grade(task, answer):
+    """Returns ('pass' | 'partial' | 'fail', {check name: True or False})."""
+    results = {c["name"]: run_check(c, answer, task) for c in task["checks"]}
+    passed = sum(results.values())
+    verdict = "pass" if passed == len(results) else "fail" if passed == 0 else "partial"
+    return verdict, results
+
+
+# Models
+
+def dry_run_model(msgs):
+    """Stands in for a model: a fixed answer, so the plumbing can run without a key. Not a result."""
+    return "DRY RUN: no model was called."
+
+
+def api_model(base_url, api_key, model, temperature=0.0, timeout=120, opener=urllib.request.urlopen):
+    url = base_url.rstrip("/") + "/chat/completions"
+
+    def call(msgs):
+        body = json.dumps({"model": model, "messages": msgs, "temperature": temperature}).encode("utf-8")
+        request = urllib.request.Request(url, data=body, headers={
+            "Authorization": f"Bearer {api_key}", "Content-Type": "application/json"})
+        for attempt in range(4):
+            try:
+                with opener(request, timeout=timeout) as response:
+                    data = json.loads(response.read().decode("utf-8"))
+                return data["choices"][0]["message"]["content"] or ""
+            except urllib.error.HTTPError as error:
+                if error.code in (429, 500, 502, 503) and attempt < 3:
+                    time.sleep(2 ** attempt * 5)
+                    continue
+                raise SystemExit(f"The API returned {error.code}: {error.read()[:300]!r}")
+    return call
+
+
+# Report
+
+def slug(text):
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", text).strip("-").lower() or "model"
+
+
+def summary_rows(rows, tasks):
+    lines = ["| Task | Without | With |", "|---|---|---|"]
+    for task in tasks:
+        cells = []
+        for mode in ("without", "with"):
+            verdicts = [r["verdict"] for r in rows if r["task"] == task["id"] and r["mode"] == mode]
+            cells.append(", ".join(verdicts))
+        lines.append(f"| `{task['id']}` | {cells[0]} | {cells[1]} |")
+    return lines
+
+
+def rate(rows, mode):
+    mine = [r for r in rows if r["mode"] == mode]
+    passes = sum(r["verdict"] == "pass" for r in mine)
+    partial = sum(r["verdict"] == "partial" for r in mine)
+    return passes, partial, len(mine)
+
+
+def report(rows, tasks, meta):
+    out = [f"# Eval results: {meta['model']}", ""]
+    if meta["dry_run"]:
+        out += ["**DRY RUN.** No model was called; every answer is a fixed placeholder. These numbers mean nothing.", ""]
+    out += [
+        f"- Date: {meta['date']}",
+        f"- Model: {meta['model']}",
+        f"- Endpoint: {meta['endpoint']}",
+        f"- With Look First: {meta['variant']}",
+        f"- Runs per task: {meta['repeats']}",
+        f"- Temperature: {meta['temperature']}",
+        "",
+        "| | Pass | Partial | Pass rate |",
+        "|---|---|---|---|",
+    ]
+    for mode in ("without", "with"):
+        p, part, n = rate(rows, mode)
+        out.append(f"| {mode.capitalize()} | {p} of {n} | {part} | {round(100 * p / n) if n else 0}% |")
+    out += ["", *summary_rows(rows, tasks), "", "## Failed checks", ""]
+    failed = [r for r in rows if r["verdict"] != "pass"]
+    for r in failed:
+        names = ", ".join(name for name, ok in r["checks"].items() if not ok)
+        out.append(f"- `{r['task']}`, {r['mode']}, run {r['run']}: {names}")
+    if not failed:
+        out.append("None.")
+    out += ["", "Graded automatically by `evals/run.py`. Read the raw answers in the .json file before trusting a result.", ""]
+    return "\n".join(out)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Run the eval tasks without and with Look First.")
+    parser.add_argument("--dry-run", action="store_true", help="no model or key; test the plumbing")
+    parser.add_argument("--full", action="store_true", help="use the whole of LOOK-FIRST-FULL.md for the 'with' run")
+    parser.add_argument("--task", action="append", help="run only this task id (repeatable)")
+    parser.add_argument("--repeats", type=int, default=1, help="runs per task and mode (default 1)")
+    parser.add_argument("--out", help="folder for the results (default evals/results; a temporary folder for --dry-run)")
+    args = parser.parse_args(argv)
+
+    tasks = load_tasks()
+    if args.task:
+        tasks = [t for t in tasks if t["id"] in args.task]
+        if not tasks:
+            raise SystemExit("No task with that id. Ids: " + ", ".join(t["id"] for t in load_tasks()))
+
+    temperature = float(os.environ.get("EVAL_TEMPERATURE", "0"))
+    if args.dry_run:
+        model_name, endpoint, call = "dry-run", "none", dry_run_model
+    else:
+        api_key = os.environ.get("EVAL_API_KEY") or os.environ.get("OPENAI_API_KEY")
+        model_name = os.environ.get("EVAL_MODEL")
+        endpoint = os.environ.get("EVAL_BASE_URL", "https://api.openai.com/v1")
+        if not api_key or not model_name:
+            raise SystemExit("Set EVAL_API_KEY (or OPENAI_API_KEY) and EVAL_MODEL, or use --dry-run.")
+        call = api_model(endpoint, api_key, model_name, temperature)
+
+    habit_text = habits(args.full)
+    rows = []
+    for task in tasks:
+        for mode in ("without", "with"):
+            for run in range(1, args.repeats + 1):
+                answer = call(messages(task, mode == "with", habit_text))
+                verdict, checks = grade(task, answer)
+                rows.append({"task": task["id"], "mode": mode, "run": run, "verdict": verdict,
+                             "checks": checks, "answer": answer})
+                print(f"{task['id']:<24} {mode:<8} run {run}: {verdict}")
+
+    date = datetime.date.today().isoformat()
+    meta = {"date": date, "model": model_name, "endpoint": endpoint, "repeats": args.repeats,
+            "variant": "LOOK-FIRST-FULL.md" if args.full else "Short version (SKILL.md)",
+            "temperature": temperature, "dry_run": args.dry_run}
+    out_dir = args.out or (tempfile.mkdtemp(prefix="look-first-eval-") if args.dry_run else os.path.join(HERE, "results"))
+    os.makedirs(out_dir, exist_ok=True)
+    base = os.path.join(out_dir, f"{date}-{slug(model_name)}" + ("-full" if args.full else ""))
+    with open(base + ".md", "w", encoding="utf-8") as f:
+        f.write(report(rows, tasks, meta))
+    with open(base + ".json", "w", encoding="utf-8") as f:
+        json.dump({"meta": meta, "rows": rows}, f, indent=2, ensure_ascii=False)
+    for mode in ("without", "with"):
+        p, part, n = rate(rows, mode)
+        print(f"{mode.capitalize()}: {p} of {n} passed, {part} partial.")
+    print(f"Results: {base}.md")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

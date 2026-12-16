@@ -3,6 +3,37 @@
 All notable changes to Look First are listed here. Versions follow the tags on the
 [releases page](https://github.com/Moaz-Khur/look-first/releases).
 
+## [1.1.0] - 2026-12-16
+
+### Changed
+
+- `SKILL.md` is now the short version (about 600 tokens), with a rule to read the full habits once at the start
+  of high-stakes work: code changes, money, legal or health questions, anything published or sent to others, and
+  anything hard to undo. The full habits moved to `LOOK-FIRST-FULL.md`. The plugins and the Gemini extension load
+  the short version; the full file sits beside it.
+- `AGENTS.md` and the Cursor rule still hold the full habits, because a single downloaded file can't load a
+  second one.
+- The Codex skill install command downloads both files.
+- README: Look First is described as the layer that makes your own instructions stick, with a guide to which
+  version to use.
+
+### The habits
+
+- Before sending, back each `[checked]` tag with an action from the task, or downgrade it. Also in the Short
+  version.
+- Before costly work, state the expected time, generations or files in one line.
+- One more example each for the minimal-diff and reproduce-first coding rules.
+- A "Which version to use" guide, and how to load the full file per tool.
+
+### Checks and evals
+
+- `scripts/sync.py` builds every copy from `LOOK-FIRST-FULL.md`; `--check` runs in CI and also checks that the
+  translations share the install commands and language bar. `scripts/check_links.py` checks relative links.
+- `evals/run.py`: 8 tasks run without and with the habits against any OpenAI-compatible API in one command, graded
+  automatically, with a `--dry-run` mode, unit tests, a fixture project with a failing test, and a results
+  template. There are still no results.
+- `evals/verify-tags.md` and `evals/list_checked.py`: check `[checked]` tags against the conversation trace.
+
 ## [1.0.0] - 2026-12-16
 
 First release.

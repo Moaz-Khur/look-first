@@ -2,7 +2,7 @@
 
 Each example shows the same request answered two ways. The requests are typed the way people really type. These are
 illustrations of typical answers, not records of one particular app. The section numbers point to
-[`SKILL.md`](SKILL.md).
+[`LOOK-FIRST-FULL.md`](LOOK-FIRST-FULL.md).
 
 ---
 

@@ -162,7 +162,7 @@ AI アシスタントが間違えるのは、賢さが足りないからでは�
 
 | ファイル | 内容 |
 |---|---|
-| [`SKILL.md`](SKILL.md) | **習慣そのもの。** ファイル全体と、チャットアプリ用の短縮版。これが原本で、ほかのファイルはすべてここから作られています。 |
+| [`LOOK-FIRST-FULL.md`](LOOK-FIRST-FULL.md) | **習慣そのもの。** ファイル全体と、チャットアプリ用の短縮版。これが原本で、ほかのファイルはすべてここから作られています。 |
 | [`plugin.json`](plugin.json) + [`.agents/plugins/`](.agents/plugins) | Codex がこのリポジトリをプラグインとしてインストールできるようにします。 |
 | [`skills/look-first/SKILL.md`](skills/look-first/SKILL.md) | `SKILL.md` の写し。Claude Code と Codex のプラグインがスキルを探すフォルダーに置いてあります。 |
 | [`EXAMPLES.md`](EXAMPLES.md) | ビフォー・アフター：同じ日常の依頼に、習慣なし・ありで答えた例。 |
@@ -217,13 +217,13 @@ codex plugin marketplace add Moaz-Khur/look-first
 **Mac または Linux：**
 
 ```bash
-mkdir -p ~/.agents/skills/look-first && curl -o ~/.agents/skills/look-first/SKILL.md https://raw.githubusercontent.com/Moaz-Khur/look-first/main/SKILL.md
+mkdir -p ~/.agents/skills/look-first && curl -o ~/.agents/skills/look-first/SKILL.md https://raw.githubusercontent.com/Moaz-Khur/look-first/main/SKILL.md && curl -o ~/.agents/skills/look-first/LOOK-FIRST-FULL.md https://raw.githubusercontent.com/Moaz-Khur/look-first/main/LOOK-FIRST-FULL.md
 ```
 
 **Windows (PowerShell)：**
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\.agents\skills\look-first" | Out-Null; curl.exe -o "$HOME\.agents\skills\look-first\SKILL.md" https://raw.githubusercontent.com/Moaz-Khur/look-first/main/SKILL.md
+New-Item -ItemType Directory -Force "$HOME\.agents\skills\look-first" | Out-Null; curl.exe -o "$HOME\.agents\skills\look-first\SKILL.md" https://raw.githubusercontent.com/Moaz-Khur/look-first/main/SKILL.md; curl.exe -o "$HOME\.agents\skills\look-first\LOOK-FIRST-FULL.md" https://raw.githubusercontent.com/Moaz-Khur/look-first/main/LOOK-FIRST-FULL.md
 ```
 
 ### Gemini CLI
@@ -282,13 +282,19 @@ curl.exe -s https://raw.githubusercontent.com/Moaz-Khur/look-first/main/AGENTS.m
 
 別のファイル名を読むエージェントなら、その名前で保存してください。
 
+**バージョンを固定する（任意）：** 上のコマンドは常に最新の `main` をダウンロードします。リリース済みのバージョンに固定するには、URL の `main` をそのタグ（例：`v1.0.0`）に置き換えます。
+
+```bash
+curl -o AGENTS.md https://raw.githubusercontent.com/Moaz-Khur/look-first/v1.0.0/AGENTS.md
+```
+
 ### スキル（skills）に対応したほかのツールで
 
-ツールのスキル用フォルダーの中に `look-first` という名前のフォルダーを作り、そこに `SKILL.md` を置きます。先頭の `---` で囲まれた数行が、いつ使うかをツールに伝えます。スキルに対応していないツールは、それを普通のテキストとして読むだけです。
+ツールのスキル用フォルダーの中に `look-first` という名前のフォルダーを作り、そこに `SKILL.md` と `LOOK-FIRST-FULL.md` を置きます。先頭の `---` で囲まれた数行が、いつ使うかをツールに伝えます。スキルに対応していないツールは、それを普通のテキストとして読むだけです。
 
 ### どんな AI でも、一度だけ使う
 
-チャットの最初に `SKILL.md` 全体を貼り付けて、「このチャットではこの習慣に従ってください」と書きます。
+チャットの最初に `LOOK-FIRST-FULL.md` 全体を貼り付けて、「このチャットではこの習慣に従ってください」と書きます。
 
 ---
 
@@ -342,7 +348,7 @@ curl.exe -s https://raw.githubusercontent.com/Moaz-Khur/look-first/main/AGENTS.m
 - **まずはここから：** [`CONTRIBUTING.md`](CONTRIBUTING.md) に、翻訳、例の追加、間違いの報告のしかたがあります。初めての方は `good first issue` ラベルの issue を選んでください。
 - **習慣でカバーできていない間違いを報告：** 何を頼んだか、AI が何をしたか、どの習慣なら防げたか。良いものは新しい例になるかもしれません。
 - **翻訳：** 新しい言語の追加も、既存の翻訳の修正も歓迎します。
-- **習慣を変えるとき：** `SKILL.md` を編集してください。`AGENTS.md`、`.cursor/rules/look-first.mdc`、`skills/look-first/SKILL.md` はその写しなので、同じ変更の中で一緒に更新してください。
+- **習慣を変えるとき：** `LOOK-FIRST-FULL.md` を編集してください。`SKILL.md`、`AGENTS.md`、`.cursor/rules/look-first.mdc`、`skills/look-first/SKILL.md` はその写しなので、同じ変更の中で一緒に更新してください。
 
 ## ライセンス
 

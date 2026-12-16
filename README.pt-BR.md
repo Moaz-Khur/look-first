@@ -166,7 +166,7 @@ como é uma ótima resposta para cada tipo de pedido, e uma seção curta para a
 
 | Arquivo | O que é |
 |---|---|
-| [`SKILL.md`](SKILL.md) | **Os hábitos.** O arquivo completo, mais uma versão curta para apps de chat. É o original; todo o resto vem dele. |
+| [`LOOK-FIRST-FULL.md`](LOOK-FIRST-FULL.md) | **Os hábitos.** O arquivo completo, mais uma versão curta para apps de chat. É o original; todo o resto vem dele. |
 | [`plugin.json`](plugin.json) + [`.agents/plugins/`](.agents/plugins) | Permitem que o Codex instale este repositório como plugin. |
 | [`skills/look-first/SKILL.md`](skills/look-first/SKILL.md) | Uma cópia de `SKILL.md` na pasta onde os plugins do Claude Code e do Codex procuram as skills. |
 | [`EXAMPLES.md`](EXAMPLES.md) | Antes e depois: o mesmo pedido do dia a dia respondido sem e com os hábitos. |
@@ -224,13 +224,13 @@ Sem o plugin, o Codex também lê o `AGENTS.md` do seu projeto (veja **Qualquer 
 **Mac ou Linux:**
 
 ```bash
-mkdir -p ~/.agents/skills/look-first && curl -o ~/.agents/skills/look-first/SKILL.md https://raw.githubusercontent.com/Moaz-Khur/look-first/main/SKILL.md
+mkdir -p ~/.agents/skills/look-first && curl -o ~/.agents/skills/look-first/SKILL.md https://raw.githubusercontent.com/Moaz-Khur/look-first/main/SKILL.md && curl -o ~/.agents/skills/look-first/LOOK-FIRST-FULL.md https://raw.githubusercontent.com/Moaz-Khur/look-first/main/LOOK-FIRST-FULL.md
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\.agents\skills\look-first" | Out-Null; curl.exe -o "$HOME\.agents\skills\look-first\SKILL.md" https://raw.githubusercontent.com/Moaz-Khur/look-first/main/SKILL.md
+New-Item -ItemType Directory -Force "$HOME\.agents\skills\look-first" | Out-Null; curl.exe -o "$HOME\.agents\skills\look-first\SKILL.md" https://raw.githubusercontent.com/Moaz-Khur/look-first/main/SKILL.md; curl.exe -o "$HOME\.agents\skills\look-first\LOOK-FIRST-FULL.md" https://raw.githubusercontent.com/Moaz-Khur/look-first/main/LOOK-FIRST-FULL.md
 ```
 
 ### Gemini CLI
@@ -292,15 +292,22 @@ curl.exe -s https://raw.githubusercontent.com/Moaz-Khur/look-first/main/AGENTS.m
 
 Se o seu agente lê outro nome de arquivo, salve com esse nome.
 
+**Fixar uma versão (opcional):** os comandos acima sempre baixam a versão mais recente de `main`. Para ficar
+numa versão publicada, troque `main` na URL pela tag dela, por exemplo `v1.0.0`:
+
+```bash
+curl -o AGENTS.md https://raw.githubusercontent.com/Moaz-Khur/look-first/v1.0.0/AGENTS.md
+```
+
 ### Em outra ferramenta que aceita skills
 
-Coloque `SKILL.md` numa pasta chamada `look-first` dentro da pasta de skills da sua ferramenta. As poucas linhas entre
+Coloque `SKILL.md` e `LOOK-FIRST-FULL.md` numa pasta chamada `look-first` dentro da pasta de skills da sua ferramenta. As poucas linhas entre
 as marcas `---` no topo dizem à ferramenta quando usá-lo. Ferramentas que não usam skills simplesmente as leem como
 texto.
 
 ### Em qualquer IA, só uma vez
 
-Cole todo o `SKILL.md` no início de um chat e escreva: "Siga estes hábitos neste chat."
+Cole todo o `LOOK-FIRST-FULL.md` no início de um chat e escreva: "Siga estes hábitos neste chat."
 
 ---
 
@@ -362,7 +369,7 @@ poupa o tempo, muito maior, de achar e corrigir uma resposta errada depois. Para
 - **Relate um erro que os hábitos não cobrem:** o que você perguntou, o que a IA fez e qual hábito teria evitado.
   Os bons podem virar novos exemplos.
 - **Traduções:** novos idiomas e correções nos existentes são bem-vindos.
-- **Mudar os hábitos:** edite `SKILL.md`. `AGENTS.md`, `.cursor/rules/look-first.mdc` e `skills/look-first/SKILL.md` são cópias dele, então
+- **Mudar os hábitos:** edite `LOOK-FIRST-FULL.md`. `SKILL.md`, `AGENTS.md`, `.cursor/rules/look-first.mdc` e `skills/look-first/SKILL.md` são cópias dele, então
   atualize-os na mesma mudança.
 
 ## Licença

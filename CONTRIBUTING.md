@@ -17,9 +17,11 @@ New here? Look for issues labelled
    - the `## About me`, `## My rules` and `## My lessons` example block
 3. Add your language to the language bar near the top of your new file (the row of flags under the badges). You don't need to edit the other READMEs: the
    maintainer adds your language to them after merging.
-4. Open a pull request titled `Translation: <language>`.
+4. Run `python3 scripts/sync.py --check`. It checks that your file has the same install commands as `README.md`
+   and links to the other languages.
+5. Open a pull request titled `Translation: <language>`.
 
-`SKILL.md` itself stays in English, so the habits are the same for everyone.
+The habits themselves (`LOOK-FIRST-FULL.md` and `SKILL.md`) stay in English, so they are the same for everyone.
 
 ### 2. Add a before-and-after example
 
@@ -28,15 +30,15 @@ Add it to the end of `EXAMPLES.md`, in the same shape as the others:
 - **Request:** typed the way people really type.
 - **Without the habits:** a typical weak answer.
 - **With the habits:** the better answer.
-- **Habit:** which habit made the difference, with its section number in `SKILL.md`.
+- **Habit:** which habit made the difference, with its section number in `LOOK-FIRST-FULL.md`.
 
 Keep it short, realistic and free of real names, companies and personal details.
 
 ### 3. Run the evals
 
-[`evals/`](evals) has a set of prompts for comparing answers with and without the habits. There are no results yet.
-Run them as described in [`evals/README.md`](evals/README.md) and share what you find, including mixed or negative
-results.
+[`evals/`](evals) runs 8 tasks with and without the habits in one command (`python3 evals/run.py`, with an API key),
+and has 28 more prompts to run by hand. There are no results yet. Run them as described in
+[`evals/README.md`](evals/README.md) and share what you find, including mixed or negative results.
 
 ### 4. Report a mistake the habits don't cover
 
@@ -50,11 +52,40 @@ with the tool, how you installed it, and what changed. Install problems are espe
 
 ### 6. Change the habits themselves
 
-Edit only `SKILL.md`. Say in the pull request what went wrong without the change, ideally with a real example. Keep
+Edit only `LOOK-FIRST-FULL.md`. Say in the pull request what went wrong without the change, ideally with a real example. Keep
 it general: rules for one tool or one company belong in your own copy, not here.
 
-`AGENTS.md`, `.cursor/rules/look-first.mdc` and `skills/look-first/SKILL.md` are copies of `SKILL.md`. You may update
-them too, or leave that to the maintainer.
+`SKILL.md` (the short version), `AGENTS.md`, `.cursor/rules/look-first.mdc` and the files in `skills/look-first/` are
+built from `LOOK-FIRST-FULL.md`. Don't edit them by hand. After changing `LOOK-FIRST-FULL.md`, run:
+
+```bash
+python3 scripts/sync.py
+```
+
+### Changing the install commands or links in README.md
+
+The translated READMEs are written by people, so no script rewrites them. When you change an install command or the
+language bar in `README.md`, make the same change in each `README.<language>.md`, then check:
+
+```bash
+python3 scripts/sync.py --check
+```
+
+If you can't write the other languages, copy the command across and say so in the pull request; a translator can
+fix the words around it later.
+
+### Checks to run before a pull request
+
+The same checks run on every push and pull request. They need only Python 3:
+
+```bash
+python3 .github/check.py          # the Short version stays under 1,500 characters
+python3 scripts/sync.py --check   # the copies match LOOK-FIRST-FULL.md, translations share the install commands
+python3 scripts/check_links.py    # relative links and #anchors point somewhere real
+python3 evals/validate.py         # the eval prompts are valid
+python3 -m unittest discover -s evals -p "test_*.py"   # the eval harness and its grader
+python3 evals/run.py --dry-run    # the eval harness runs end to end, without a model
+```
 
 ## Good to know
 

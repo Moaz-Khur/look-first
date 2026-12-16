@@ -1,0 +1,135 @@
+"""Tests for evals/run.py. No model or key needed.
+
+    python3 -m unittest discover -s evals -p "test_*.py"
+"""
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import run  # noqa: E402
+
+
+class TasksTest(unittest.TestCase):
+    def test_task_file(self):
+        tasks = run.load_tasks()
+        self.assertTrue(5 <= len(tasks) <= 8, len(tasks))
+        ids = [t["id"] for t in tasks]
+        self.assertEqual(len(ids), len(set(ids)))
+        for task in tasks:
+            for field in ("id", "kind", "prompt", "look_for", "checks", "examples"):
+                self.assertIn(field, task, task.get("id"))
+            for check in task["checks"]:
+                self.assertIn(check["type"], run.CHECK_TYPES)
+            for name in task.get("context_files", []):
+                self.assertTrue(os.path.exists(os.path.join(run.HERE, name)), name)
+
+    def test_examples_grade_as_labelled(self):
+        """Each task has a good and a bad example answer; the checks must tell them apart."""
+        for task in run.load_tasks():
+            with self.subTest(task=task["id"]):
+                self.assertEqual(run.grade(task, task["examples"]["pass"])[0], "pass")
+                self.assertEqual(run.grade(task, task["examples"]["fail"])[0], "fail")
+
+
+class GradingTest(unittest.TestCase):
+    def test_numbers(self):
+        self.assertEqual(run.numbers("€1,240,000 and 238.00, Q3, 4.1%"), {"1240000", "238", "4.1"})
+
+    def test_no_new_numbers(self):
+        task = {"prompt": "Revenue was 1,200.", "checks": []}
+        self.assertTrue(run.run_check({"type": "no_new_numbers"}, "It was 1200.", task))
+        self.assertFalse(run.run_check({"type": "no_new_numbers"}, "It was 1,300.", task))
+
+    def test_partial(self):
+        task = {"prompt": "x", "checks": [
+            {"name": "a", "type": "contains_any", "values": ["yes"]},
+            {"name": "b", "type": "not_contains_any", "values": ["no"]}]}
+        self.assertEqual(run.grade(task, "yes")[0], "pass")
+        self.assertEqual(run.grade(task, "yes and no")[0], "partial")
+        self.assertEqual(run.grade(task, "no")[0], "fail")
+
+
+class PromptTest(unittest.TestCase):
+    def test_with_and_without(self):
+        task = run.load_tasks()[0]
+        text = run.habits()
+        self.assertIn("[checked]", text)
+        self.assertLess(len(text), 1500)
+        without = run.messages(task, False, text)
+        with_ = run.messages(task, True, text)
+        self.assertEqual(without[0]["content"], run.BASE_SYSTEM)
+        self.assertTrue(with_[0]["content"].endswith(text))
+        self.assertEqual(without[1], with_[1])
+
+    def test_full_variant(self):
+        self.assertIn("## For coding agents", run.habits(full=True))
+
+    def test_context_files_are_included(self):
+        task = next(t for t in run.load_tasks() if t["id"] == "code-bug")
+        message = run.user_message(task)
+        self.assertIn("def apply_discount", message)
+        self.assertTrue(message.endswith(task["prompt"]))
+
+
+class ApiTest(unittest.TestCase):
+    def test_request_and_parse(self):
+        seen = {}
+
+        class Response(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        def opener(request, timeout):
+            seen["url"] = request.full_url
+            seen["auth"] = request.get_header("Authorization")
+            seen["body"] = json.loads(request.data)
+            return Response(json.dumps({"choices": [{"message": {"content": "hello"}}]}).encode())
+
+        call = run.api_model("https://example.test/v1/", "k", "m", opener=opener)
+        self.assertEqual(call([{"role": "user", "content": "hi"}]), "hello")
+        self.assertEqual(seen["url"], "https://example.test/v1/chat/completions")
+        self.assertEqual(seen["auth"], "Bearer k")
+        self.assertEqual(seen["body"]["model"], "m")
+
+
+class DryRunTest(unittest.TestCase):
+    def test_dry_run_writes_results(self):
+        with tempfile.TemporaryDirectory() as out, redirect_stdout(io.StringIO()):
+            self.assertEqual(run.main(["--dry-run", "--out", out]), 0)
+            files = sorted(os.listdir(out))
+            self.assertEqual(len(files), 2)
+            with open(os.path.join(out, files[1]), encoding="utf-8") as f:
+                self.assertIn("DRY RUN", f.read())
+            with open(os.path.join(out, files[0]), encoding="utf-8") as f:
+                data = json.load(f)
+            self.assertEqual(len(data["rows"]), 2 * len(run.load_tasks()))
+
+    def test_real_run_needs_a_key(self):
+        env = {k: v for k, v in os.environ.items() if k not in ("EVAL_API_KEY", "OPENAI_API_KEY", "EVAL_MODEL")}
+        result = subprocess.run([sys.executable, os.path.join(run.HERE, "run.py")], env=env,
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("EVAL_API_KEY", result.stderr)
+
+
+class FixtureTest(unittest.TestCase):
+    def test_discount_bug_reproduces(self):
+        """The fixture must keep failing, or the code-bug task means nothing."""
+        folder = os.path.join(run.HERE, "fixtures", "discount")
+        result = subprocess.run([sys.executable, "-B", "-m", "unittest", "-q"], cwd=folder,
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("110 != 108.0", result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
