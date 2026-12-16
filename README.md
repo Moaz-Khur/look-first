@@ -80,7 +80,11 @@ Windows, existing `AGENTS.md`, other options: [all install options](docs/install
 
 ## Does it work?
 
-**No results yet.** Examples are illustrations, not measurements. [`evals/`](evals) has a harness that
+**First results (mixed).** On 16 December 2026, `gemini-3.5-flash-lite` passed 6 of 24 answers without Look First
+and 8 of 24 with it (8 tasks, 3 runs each, Short version). It helped with a wrong total and a banner brief, but
+made the refund and missing check-in answers worse
+([results](evals/results/2026-12-16-gemini-3.5-flash-lite.md)).
+Examples are illustrations, not measurements. [`evals/`](evals) has a harness that
 runs 8 tasks without and with Look First, plus 28 manual prompts and a `[checked]` tag checklist ([`evals/verify-tags.md`](evals/verify-tags.md)):
 
 ```bash

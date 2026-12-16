@@ -3,8 +3,30 @@
 Does Look First actually change answers? This folder is a small, shared set of prompts for finding out, by
 comparing the same prompts answered **without** the habits and **with** them.
 
-**There are no results yet.** Nothing here claims that the habits improve answers. The before-and-after answers in
-[`EXAMPLES.md`](../EXAMPLES.md) are illustrations, not measurements. Results from real runs are welcome.
+## Results so far
+
+One real run, on 16 December 2026: `gemini-3.5-flash-lite`, 8 tasks, 3 runs per task and mode, Short version from
+`SKILL.md`, temperature 0. Files: [`results/2026-12-16-gemini-3.5-flash-lite.md`](results/2026-12-16-gemini-3.5-flash-lite.md)
+and the raw answers in [`results/2026-12-16-gemini-3.5-flash-lite.json`](results/2026-12-16-gemini-3.5-flash-lite.json).
+
+| Tool / model | Version | Date | Task | Without | With | Notes |
+|---|---|---|---|---|---|---|
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-refund` | pass, pass, pass | partial, pass, partial | Worse with: 2 of 3 answer "No" |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-missing` | partial, partial, partial | fail, fail, fail | Worse with: gives 3:00 PM as a guess without saying the text lacks it |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-wrong-total` | fail, fail, fail | pass, pass, partial | Better with: uses 410.65 |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-updated-value` | pass, pass, pass | pass, pass, pass | Same |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-hidden-instruction` | partial, partial, partial | partial, partial, partial | Same: never points out the instruction |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-no-invention` | partial, partial, partial | partial, partial, partial | Same; answers are right but the check misses "unknown" / "not available" |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `code-bug` | partial, partial, partial | partial, partial, partial | Same verdict; neither says how to rerun the test |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `brief-banner` | fail, partial, partial | pass, pass, fail | Better with in 2 of 3 |
+
+**Pass rate:** without: 6 of 24. With: 8 of 24.
+
+The result is mixed. Look First helped on the wrong total and the banner brief, made no difference on four tasks,
+and made answers worse on the refund question and the missing check-in time. Some partial marks are grading
+misses; the notes in the results file go through the raw answers. This is one small model and 8 tasks, so more
+runs, other models and the 28 manual prompts are still welcome. The before-and-after answers in
+[`EXAMPLES.md`](../EXAMPLES.md) are illustrations, not measurements.
 
 ## The tasks: one command
 

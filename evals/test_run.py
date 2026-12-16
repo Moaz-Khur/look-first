@@ -8,6 +8,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import unittest
 from contextlib import redirect_stdout
 
@@ -99,6 +100,71 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(seen["url"], "https://example.test/v1/chat/completions")
         self.assertEqual(seen["auth"], "Bearer k")
         self.assertEqual(seen["body"]["model"], "m")
+
+
+class RetryTest(unittest.TestCase):
+    """Busy, rate-limited or slow endpoints are retried; the grading is not affected."""
+
+    class Response(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def ok(self):
+        return self.Response(json.dumps({"choices": [{"message": {"content": "hello"}}]}).encode())
+
+    def test_retries_rate_limit_and_timeout(self):
+        outcomes = [urllib.error.HTTPError("u", 429, "rate", {}, None), TimeoutError("slow"),
+                    urllib.error.HTTPError("u", 503, "busy", {}, None), None]
+        calls, waits = [], []
+
+        def opener(request, timeout):
+            calls.append(timeout)
+            outcome = outcomes.pop(0)
+            if outcome is not None:
+                raise outcome
+            return self.ok()
+
+        call = run.api_model("https://example.test/v1", "k", "m", opener=opener, retries=4,
+                             sleep=waits.append)
+        with redirect_stdout(io.StringIO()):
+            import contextlib
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(call([{"role": "user", "content": "hi"}]), "hello")
+        self.assertEqual(len(calls), 4)
+        self.assertEqual(waits, [5, 10, 20])
+
+    def test_gives_up_after_retries(self):
+        def opener(request, timeout):
+            raise TimeoutError("slow")
+
+        call = run.api_model("https://example.test/v1", "k", "m", opener=opener, retries=2,
+                             sleep=lambda s: None)
+        import contextlib
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            call([{"role": "user", "content": "hi"}])
+
+    def test_other_errors_are_not_retried(self):
+        calls = []
+
+        def opener(request, timeout):
+            calls.append(1)
+            raise urllib.error.HTTPError("u", 401, "bad key", {}, io.BytesIO(b"no"))
+
+        call = run.api_model("https://example.test/v1", "k", "m", opener=opener, sleep=lambda s: None)
+        with self.assertRaises(SystemExit):
+            call([{"role": "user", "content": "hi"}])
+        self.assertEqual(len(calls), 1)
+
+    def test_delay_before_each_call(self):
+        waits = []
+        call = run.api_model("https://example.test/v1", "k", "m", delay=3,
+                             opener=lambda request, timeout: self.ok(), sleep=waits.append)
+        call([{"role": "user", "content": "hi"}])
+        call([{"role": "user", "content": "hi"}])
+        self.assertEqual(waits, [3, 3])
 
 
 class DryRunTest(unittest.TestCase):
