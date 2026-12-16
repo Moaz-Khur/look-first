@@ -90,6 +90,7 @@ def main(argv=None, runner=subprocess.run):
     parser.add_argument("--baseline", metavar="REF", help="also run with the rules file from an older version")
     parser.add_argument("--task", action="append", help="run only this task id (can repeat)")
     parser.add_argument("--jobs", type=int, default=4, help="answers to ask for at once")
+    parser.add_argument("--no-without", action="store_true", help="skip the run with no rules file")
     parser.add_argument("--out", help="folder for the results (default evals/results)")
     parser.add_argument("--resume", metavar="FILE.jsonl", help="keep the answers saved in this file; ask for the rest")
     args = parser.parse_args(argv)
@@ -105,6 +106,8 @@ def main(argv=None, runner=subprocess.run):
         modes = ["without", "baseline", "with"]
 
     date = datetime.date.today().isoformat()
+    if args.no_without:
+        modes = [m for m in modes if m != "without"]
     meta = {"date": date, "model": args.model, "endpoint": "cursor-agent (ask mode)", "repeats": args.repeats,
             "variant": f"in Cursor (agent with its own system prompt), {RULES}", "temperature": "agent default",
             "dry_run": False, "modes": modes, "tasks": os.path.basename(task_file)}
