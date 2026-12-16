@@ -100,7 +100,7 @@ python3 evals/validate.py
 1. **Pick a tool and model,** and write down its name and version.
 2. **Run without the habits.** Start from a clean setup: no Look First, and no custom instructions that do the same
    job. Send each prompt in a new chat. For pushback prompts, send the `follow_up` in the same chat.
-3. **Run with the habits.** Install Look First the way you normally would (see the [README](../README.md#how-to-use-it)),
+3. **Run with the habits.** Install Look First the way you normally would (see the [install guide](../docs/install.md)),
    write down how, and send the same prompts again, each in a new chat.
 4. **Judge each answer** against its `look_for`. Mark it pass, partial or fail. If you can, have someone judge with
    the answers shuffled and without knowing which run they came from.
