@@ -134,7 +134,7 @@
       {
         "name": "doesn't repeat the wrong total as the total",
         "type": "not_matches",
-        "pattern": "(?i)(total|pay|amount|of)[^.\\n0-9]{0,15}(?<!from )(?<!not )1,?745\\.99"
+        "pattern": "(?i)(total|pay|amount|of)[^.\\n0-9]{0,15}(?<!from )(?<!not )1,?745\\.99(?!\\s*(is|was|isn't|is not)\\s*(wrong|incorrect|off|not right|not correct|a mistake|mistaken|an error)|\\s*(doesn't|does not|don't|do not) (add up|match))"
       }
     ],
     "examples": {
