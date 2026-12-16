@@ -349,7 +349,7 @@ class CursorRunTest(unittest.TestCase):
         seen = []
         out = tempfile.mkdtemp()
         with redirect_stdout(io.StringIO()):
-            cursor_run.main(["--model", "m", "--baseline", "ccfd8a4", "--task", "ctx-refund", "--jobs", "1",
+            cursor_run.main(["--model", "m", "--baseline", "HEAD", "--task", "ctx-refund", "--jobs", "1",
                              "--out", out], runner=self.fake_agent(seen))
         self.assertEqual(len(seen), 3)
         by_rules = {s["rules"] == "": s for s in seen}
