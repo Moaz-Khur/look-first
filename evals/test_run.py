@@ -331,5 +331,47 @@ class ResumeTest(unittest.TestCase):
         self.assertEqual(data["meta"]["date"], "2026-01-01")
         self.assertFalse(os.path.exists(partial))
 
+
+class CursorRunTest(unittest.TestCase):
+    """evals/cursor_run.py, with a stand-in for cursor-agent so no model is called."""
+
+    def fake_agent(self, seen):
+        def runner(cmd, cwd, **kwargs):
+            rules = os.path.join(cwd, ".cursor", "rules", "look-first.mdc")
+            text = open(rules).read() if os.path.exists(rules) else ""
+            seen.append({"cmd": cmd, "rules": text, "files": sorted(os.listdir(cwd))})
+            out = json.dumps({"type": "result", "is_error": False, "result": "answer"})
+            return subprocess.CompletedProcess(cmd, 0, stdout=out + "\n", stderr="")
+        return runner
+
+    def test_only_the_rules_file_differs_between_modes(self):
+        import cursor_run
+        seen = []
+        out = tempfile.mkdtemp()
+        with redirect_stdout(io.StringIO()):
+            cursor_run.main(["--model", "m", "--baseline", "ccfd8a4", "--task", "ctx-refund", "--jobs", "1",
+                             "--out", out], runner=self.fake_agent(seen))
+        self.assertEqual(len(seen), 3)
+        by_rules = {s["rules"] == "": s for s in seen}
+        self.assertEqual(by_rules[True]["files"], [])
+        with_rules = [s for s in seen if s["rules"]]
+        self.assertEqual(len(with_rules), 2)
+        self.assertTrue(all(s["files"] == [".cursor"] for s in with_rules))
+        self.assertIn(cursor_run.rules_at(), [s["rules"] for s in with_rules])
+        prompts = {s["cmd"][s["cmd"].index("-p") + 1] for s in seen}
+        self.assertEqual(prompts, {run.user_message(run.load_tasks()[0])})
+        self.assertTrue(all("ask" == s["cmd"][s["cmd"].index("--mode") + 1] for s in seen))
+        data = json.load(open(os.path.join(out, [f for f in os.listdir(out) if f.endswith(".json")][0])))
+        self.assertEqual(data["meta"]["modes"], ["without", "baseline", "with"])
+        self.assertEqual([r["mode"] for r in data["rows"]], ["without", "baseline", "with"])
+        self.assertFalse([f for f in os.listdir(out) if f.endswith(".jsonl")])
+
+    def test_agent_errors_are_raised_not_graded(self):
+        import cursor_run
+        def runner(cmd, cwd, **kwargs):
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="ActionRequiredError: not included in your plan")
+        with self.assertRaises(RuntimeError):
+            cursor_run.ask(run.load_tasks()[0], "without", {"without": ""}, "m", runner=runner, wait=0)
+
 if __name__ == "__main__":
     unittest.main()
