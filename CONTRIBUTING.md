@@ -15,7 +15,7 @@ New here? Look for issues labelled
    - the file names and links
    - the tags `[checked]`, `[search]`, `[memory]` and `[guess]`
    - the `## About me`, `## My rules` and `## My lessons` example block
-3. Add your language to the language bar (line 3) of your new file. You don't need to edit the other READMEs: the
+3. Add your language to the language bar near the top of your new file (the row of flags under the badges). You don't need to edit the other READMEs: the
    maintainer adds your language to them after merging.
 4. Open a pull request titled `Translation: <language>`.
 
