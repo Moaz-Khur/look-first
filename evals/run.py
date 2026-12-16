@@ -28,6 +28,7 @@ import datetime
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -45,20 +46,38 @@ def read(path):
         return f.read().replace("\r\n", "\n")
 
 
+HELDOUT = os.path.join(HERE, "tasks-heldout.json")
+
+
 def load_tasks(path=os.path.join(HERE, "tasks.json")):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def short_block(skill, where="SKILL.md"):
+    """The Short version block from the text of a SKILL.md."""
+    block = re.search(r"^## Short version.*?\n```[^\n]*\n(.*?)^```", skill, re.M | re.S)
+    if not block:
+        raise SystemExit(f"{where} has no Short version block.")
+    return block.group(1).strip()
 
 
 def habits(full=False):
     """The text added to the system prompt for the 'with' run."""
     if full:
         return read(os.path.join(ROOT, "LOOK-FIRST-FULL.md"))
-    skill = read(os.path.join(ROOT, "SKILL.md"))
-    block = re.search(r"^## Short version.*?\n```[^\n]*\n(.*?)^```", skill, re.M | re.S)
-    if not block:
-        raise SystemExit("SKILL.md has no Short version block.")
-    return block.group(1).strip()
+    return short_block(read(os.path.join(ROOT, "SKILL.md")))
+
+
+def baseline_habits(ref, full=False):
+    """The same text from an older version, such as the tag v1.1.0, read with git."""
+    name = "LOOK-FIRST-FULL.md" if full else "SKILL.md"
+    try:
+        text = subprocess.run(["git", "show", f"{ref}:{name}"], cwd=ROOT, capture_output=True, text=True,
+                              check=True).stdout.replace("\r\n", "\n")
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"Could not read {name} at {ref} with git: {error}")
+    return text if full else short_block(text, f"{name} at {ref}")
 
 
 def user_message(task):
@@ -169,14 +188,26 @@ def slug(text):
     return re.sub(r"[^A-Za-z0-9._-]+", "-", text).strip("-").lower() or "model"
 
 
-def summary_rows(rows, tasks):
-    lines = ["| Task | Without | With |", "|---|---|---|"]
+def modes_of(meta):
+    return meta.get("modes", ["without", "with"])
+
+
+def label(mode, meta):
+    """The column name for a mode: Without, With, or With <ref> for the older version."""
+    if mode == "baseline":
+        return f"With {meta.get('baseline')}"
+    return mode.capitalize()
+
+
+def summary_rows(rows, tasks, modes=("without", "with"), meta=None):
+    meta = meta or {}
+    lines = ["| Task | " + " | ".join(label(m, meta) for m in modes) + " |", "|---" * (len(modes) + 1) + "|"]
     for task in tasks:
         cells = []
-        for mode in ("without", "with"):
+        for mode in modes:
             verdicts = [r["verdict"] for r in rows if r["task"] == task["id"] and r["mode"] == mode]
             cells.append(", ".join(verdicts))
-        lines.append(f"| `{task['id']}` | {cells[0]} | {cells[1]} |")
+        lines.append(f"| `{task['id']}` | " + " | ".join(cells) + " |")
     return lines
 
 
@@ -194,22 +225,25 @@ def report(rows, tasks, meta):
     out += [
         f"- Date: {meta['date']}",
         f"- Model: {meta['model']}",
+        f"- Tasks: {meta.get('tasks', 'tasks.json')}",
         f"- Endpoint: {meta['endpoint']}",
         f"- With Look First: {meta['variant']}",
+        *([f"- Also run with the same text from {meta['baseline']}, shown as \"With {meta['baseline']}\""]
+          if meta.get("baseline") else []),
         f"- Runs per task: {meta['repeats']}",
         f"- Temperature: {meta['temperature']}",
         "",
         "| | Pass | Partial | Pass rate |",
         "|---|---|---|---|",
     ]
-    for mode in ("without", "with"):
+    for mode in modes_of(meta):
         p, part, n = rate(rows, mode)
-        out.append(f"| {mode.capitalize()} | {p} of {n} | {part} | {round(100 * p / n) if n else 0}% |")
-    out += ["", *summary_rows(rows, tasks), "", "## Failed checks", ""]
+        out.append(f"| {label(mode, meta)} | {p} of {n} | {part} | {round(100 * p / n) if n else 0}% |")
+    out += ["", *summary_rows(rows, tasks, modes_of(meta), meta), "", "## Failed checks", ""]
     failed = [r for r in rows if r["verdict"] != "pass"]
     for r in failed:
         names = ", ".join(name for name, ok in r["checks"].items() if not ok)
-        out.append(f"- `{r['task']}`, {r['mode']}, run {r['run']}: {names}")
+        out.append(f"- `{r['task']}`, {label(r['mode'], meta).lower()}, run {r['run']}: {names}")
     if not failed:
         out.append("None.")
     out += ["", "Graded automatically by `evals/run.py`. Read the raw answers in the .json file before trusting a result.", ""]
@@ -223,13 +257,20 @@ def main(argv=None):
     parser.add_argument("--task", action="append", help="run only this task id (repeatable)")
     parser.add_argument("--repeats", type=int, default=1, help="runs per task and mode (default 1)")
     parser.add_argument("--out", help="folder for the results (default evals/results; a temporary folder for --dry-run)")
+    parser.add_argument("--heldout", action="store_true",
+                        help="run the held-out tasks in tasks-heldout.json instead (never used to tune the wording)")
+    parser.add_argument("--resume", metavar="FILE.jsonl",
+                        help="carry on a run that stopped: keep the answers saved in this file and ask only for the rest")
+    parser.add_argument("--baseline", metavar="REF",
+                        help="also run with the text from an older version, read with git (for example v1.1.0)")
     args = parser.parse_args(argv)
 
-    tasks = load_tasks()
+    task_file = HELDOUT if args.heldout else os.path.join(HERE, "tasks.json")
+    tasks = load_tasks(task_file)
     if args.task:
         tasks = [t for t in tasks if t["id"] in args.task]
         if not tasks:
-            raise SystemExit("No task with that id. Ids: " + ", ".join(t["id"] for t in load_tasks()))
+            raise SystemExit("No task with that id. Ids: " + ", ".join(t["id"] for t in load_tasks(task_file)))
 
     temperature = float(os.environ.get("EVAL_TEMPERATURE", "0"))
     if args.dry_run:
@@ -245,31 +286,61 @@ def main(argv=None):
                          delay=float(os.environ.get("EVAL_DELAY", "0")),
                          retries=int(os.environ.get("EVAL_RETRIES", "4")))
 
-    habit_text = habits(args.full)
-    rows = []
-    for task in tasks:
-        for mode in ("without", "with"):
-            for run in range(1, args.repeats + 1):
-                answer = call(messages(task, mode == "with", habit_text))
-                verdict, checks = grade(task, answer)
-                rows.append({"task": task["id"], "mode": mode, "run": run, "verdict": verdict,
-                             "checks": checks, "answer": answer})
-                print(f"{task['id']:<24} {mode:<8} run {run}: {verdict}")
+    texts = {"without": "", "with": habits(args.full)}
+    modes = ["without", "with"]
+    if args.baseline:
+        texts["baseline"] = baseline_habits(args.baseline, args.full)
+        modes = ["without", "baseline", "with"]
 
     date = datetime.date.today().isoformat()
     meta = {"date": date, "model": model_name, "endpoint": endpoint, "repeats": args.repeats,
             "variant": "LOOK-FIRST-FULL.md" if args.full else "Short version (SKILL.md)",
-            "temperature": temperature, "dry_run": args.dry_run}
+            "temperature": temperature, "dry_run": args.dry_run, "modes": modes,
+            "tasks": os.path.basename(task_file)}
+    if args.baseline:
+        meta["baseline"] = args.baseline
     out_dir = args.out or (tempfile.mkdtemp(prefix="look-first-eval-") if args.dry_run else os.path.join(HERE, "results"))
     os.makedirs(out_dir, exist_ok=True)
-    base = os.path.join(out_dir, f"{date}-{slug(model_name)}" + ("-full" if args.full else ""))
+    base = os.path.join(out_dir, f"{date}-{slug(model_name)}" + ("-full" if args.full else "")
+                        + ("-heldout" if args.heldout else ""))
+    done = {}
+    if args.resume:
+        base = args.resume[:-len(".jsonl")] if args.resume.endswith(".jsonl") else args.resume
+        meta["date"] = os.path.basename(base)[:10]
+        with open(base + ".jsonl", encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    row = json.loads(line)
+                    done[(row["task"], row["mode"], row["run"])] = row
+
+    # Each answer is saved as it arrives, so a crash or a full disk later loses nothing already paid for.
+    rows = []
+    with open(base + ".jsonl", "a" if args.resume else "w", encoding="utf-8") as log:
+        for task in tasks:
+            for mode in modes:
+                for run in range(1, args.repeats + 1):
+                    if (task["id"], mode, run) in done:
+                        saved = done[(task["id"], mode, run)]
+                        verdict, checks = grade(task, saved["answer"])  # regrade with the current checks
+                        rows.append(dict(saved, verdict=verdict, checks=checks))
+                        continue
+                    answer = call(messages(task, mode != "without", texts[mode]))
+                    verdict, checks = grade(task, answer)
+                    row = {"task": task["id"], "mode": mode, "run": run, "verdict": verdict,
+                           "checks": checks, "answer": answer}
+                    rows.append(row)
+                    log.write(json.dumps(row, ensure_ascii=False) + "\n")
+                    log.flush()
+                    print(f"{task['id']:<24} {mode:<8} run {run}: {verdict}")
+
     with open(base + ".md", "w", encoding="utf-8") as f:
         f.write(report(rows, tasks, meta))
     with open(base + ".json", "w", encoding="utf-8") as f:
         json.dump({"meta": meta, "rows": rows}, f, indent=2, ensure_ascii=False)
-    for mode in ("without", "with"):
+    os.remove(base + ".jsonl")
+    for mode in modes:
         p, part, n = rate(rows, mode)
-        print(f"{mode.capitalize()}: {p} of {n} passed, {part} partial.")
+        print(f"{label(mode, meta)}: {p} of {n} passed, {part} partial.")
     print(f"Results: {base}.md")
     return 0
 

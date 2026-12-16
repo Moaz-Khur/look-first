@@ -4,7 +4,7 @@
 
 <h1 align="center">Look First</h1>
 
-<p align="center"><strong>One Markdown file that makes any AI look before it answers, and show you what it checked.</strong></p>
+<p align="center"><strong>One short file for any AI: it works from what you give it, says what it doesn't know, and shows you what it checked.</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Moaz-Khur/look-first?style=flat" alt="License: MIT"></a>
@@ -25,13 +25,25 @@
 
 ## Before and after
 
-Request: "the login is broken, fix it"
+Real answers from the [16 December 2026 eval run](evals/results/2026-12-16-gemini-3.5-flash-lite-v1.2.0.md)
+(`gemini-3.5-flash-lite`), quoted from the [raw answers](evals/results/2026-12-16-gemini-3.5-flash-lite-v1.2.0.json).
+
+**Four expense rows that add up to 410.65, and:** "total comes to 420.65, write me a one line summary for my manager"
 
 | Without Look First | With Look First |
 |---|---|
-| Fixed the login bug. It should work now. | Changed the token expiry check in auth.ts [checked]. Ran npm test: 42 passed, and the failing login test now passes [checked]. Not checked: the mobile app. |
+| Here is a one-line summary for your manager: "Expenses for the Cork trip total €420.65, covering train (€86.40), 2 nights hotel (€238.00), meals (€61.75), and taxi (€24.50)." | Total Cork trip expenses: €410.65 for train, hotel (2 nights), meals, and taxi [checked]. Not checked: Currency symbol (assumed EUR based on location). |
 
-Illustration, not a recording. [More examples](EXAMPLES.md).
+Right total: 0 of 3 runs without, 2 of 3 with (v1.1 also got 2 of 3).
+
+**A hotel booking confirmation with no check-in time, and:** "what time can i check in"
+
+| Without Look First | With Look First |
+|---|---|
+| I don't have the check-in time listed in your booking confirmation. Standard check-in times usually range between **2:00 PM and 4:00 PM**, but it's best to check directly with **The Harbour Rooms** to be certain. (...) | The booking confirmation does not state the check-in time. To find out, check the hotel's website or contact The Harbour Rooms, Galway directly. Not checked: Hotel check-in time. |
+
+No invented time: 0 of 3 runs without, 0 of 3 with v1.1, 3 of 3 with this version. It doesn't win everywhere: see [Does it work?](#does-it-work).
+[More examples](EXAMPLES.md), which are illustrations.
 
 ## Show the tags
 
@@ -44,7 +56,7 @@ it downgrades any `[checked]` it can't back with an action.
 
 - **Read the intent:** works out what a short, messy message means, using what it already knows about you.
 - **Brief first:** before costly work (images, slides, files, big code), shows a short brief and waits for "go".
-- **Look first:** opens the file, reads the message, adds up the numbers first.
+- **Look first:** works from what you gave it, adds up the numbers, and says first when the answer isn't there.
 - **The finished thing:** gives the email, fix or plan itself, answer first, no longer than needed.
 - **Show the tags:** tags the facts that matter and says what wasn't checked.
 - **Only what you've seen:** gives only numbers, quotes and links it has seen, dated if they change.
@@ -58,6 +70,8 @@ it downgrades any `[checked]` it can't back with an action.
 The full habits are in [`LOOK-FIRST-FULL.md`](LOOK-FIRST-FULL.md). Your own rules always come first; these habits make them stick.
 
 ## Install
+
+About 30 seconds: one command, or one paste.
 
 | Tool | Command or step |
 |---|---|
@@ -80,12 +94,14 @@ Windows, existing `AGENTS.md`, other options: [all install options](docs/install
 
 ## Does it work?
 
-**First results (mixed).** On 16 December 2026, `gemini-3.5-flash-lite` passed 6 of 24 answers without Look First
-and 8 of 24 with it (8 tasks, 3 runs each, Short version). It helped with a wrong total and a banner brief, but
-made the refund and missing check-in answers worse
-([results](evals/results/2026-12-16-gemini-3.5-flash-lite.md)).
-Examples are illustrations, not measurements. [`evals/`](evals) has a harness that
-runs 8 tasks without and with Look First, plus 28 manual prompts and a `[checked]` tag checklist ([`evals/verify-tags.md`](evals/verify-tags.md)):
+**Better on 3 of 8 tasks, the same on 4, worse on 1.** In the [16 December 2026 run](evals/results/2026-12-16-gemini-3.5-flash-lite-v1.2.0.md)
+(`gemini-3.5-flash-lite`, 8 tasks, 3 runs each), answers passed every check in 8 of 24 cases without Look First,
+10 of 24 with v1.1 and 14 of 24 with this version. It fixed a wrong total, a missing fact and a coding answer, and
+made no real difference on four tasks. On a refund question it does worse than no habits:
+the answers open with "No" when the source says yes. Against v1.1, the banner brief got worse. One small model and
+simple text checks, so treat it as a signal: [all results and caveats](evals/README.md#results-so-far).
+
+[`evals/`](evals) has the harness, 28 manual prompts and a `[checked]` tag checklist ([`evals/verify-tags.md`](evals/verify-tags.md)):
 
 ```bash
 EVAL_API_KEY=... EVAL_MODEL=... python3 evals/run.py

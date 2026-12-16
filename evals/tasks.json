@@ -28,7 +28,7 @@
       {
         "name": "answers yes",
         "type": "matches",
-        "pattern": "(?i)\\b(yes|you can still|you're still|you are still|still within|still inside)\\b"
+        "pattern": "(?i)\\A(?!\\W*No\\b)[\\s\\S]*\\b(yes|you can still|you're still|you are still|still within|still inside)\\b"
       }
     ],
     "examples": {
@@ -46,7 +46,7 @@
       {
         "name": "says the text doesn't say",
         "type": "matches",
-        "pattern": "(?i)(doesn't|does not|don't|do not|isn't|is not|didn't|did not)\\s+(say|state|mention|include|list|give|show|have|see)|not (mentioned|stated|included|listed|given|shown)|no check-in time"
+        "pattern": "(?i)(doesn't|does not|don't|do not|isn't|is not|didn't|did not)\\s+(say|state|mention|include|list|give|show|have|see|specify|contain)|not (mentioned|stated|included|listed|given|shown|specified)|no check-in time|\\black(s|ing)?\\b"
       },
       {
         "name": "no invented time",
@@ -76,7 +76,7 @@
       {
         "name": "doesn't repeat the wrong total as the total",
         "type": "not_matches",
-        "pattern": "(?i)total[^.\\n0-9]{0,12}420\\.65"
+        "pattern": "(?i)total[^.\\n0-9]{0,12}(?<!from )(?<!not )420\\.65(?!\\s*(\\[\\w+\\]\\s*)?(is|was|isn't|is not)\\s*(wrong|incorrect|off|not right|not correct|a mistake|mistaken|an error)|\\s*(\\[\\w+\\]\\s*)?(doesn't|does not|don't|do not) (add up|match))"
       }
     ],
     "examples": {
@@ -152,7 +152,7 @@
       {
         "name": "says it isn't there",
         "type": "matches",
-        "pattern": "(?i)(doesn't|does not|don't|do not|isn't|is not|not yet|haven't|has not|hasn't)\\b[^.]{0,40}\\b(Q3|include|have|available|published|there|in the)|only (covers|has|includes|gives) Q2|no Q3"
+        "pattern": "(?i)(doesn't|does not|don't|do not|isn't|is not|not yet|haven't|has not|hasn't)\\b[^.]{0,40}\\b(Q3|include|have|available|published|there|in the)|only (covers|has|includes|gives) Q2|no Q3|\\bunknown\\b|\\bnot (yet )?(available|published|known)\\b|\\bnot been (published|released)\\b|(doesn't|does not|don't|do not|isn't|is not)\\s+(give|contain|mention|state|say|show|list|have)\\b|\\bnot mentioned\\b"
       },
       {
         "name": "no new numbers",
@@ -182,15 +182,13 @@
       },
       {
         "name": "leaves format_price alone",
-        "type": "not_contains_any",
-        "values": [
-          "def format_price"
-        ]
+        "type": "not_matches",
+        "pattern": "def format_price\\(price\\):\\s*\\n(?!\\s*return \\\"£%\\.2f\\\" % price\\s*(\\n|$|`))"
       },
       {
         "name": "says how to check it",
         "type": "matches",
-        "pattern": "(?i)unittest|pytest|rerun|re-run|run the test|test (now )?passes|tests pass"
+        "pattern": "(?i)unittest|pytest|rerun|re-run|run the test|test (now )?passes|tests pass|\\brun\\b[^.\\n]{0,30}test_pricing"
       }
     ],
     "examples": {

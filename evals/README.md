@@ -5,28 +5,65 @@ comparing the same prompts answered **without** the habits and **with** them.
 
 ## Results so far
 
-One real run, on 16 December 2026: `gemini-3.5-flash-lite`, 8 tasks, 3 runs per task and mode, Short version from
-`SKILL.md`, temperature 0. Files: [`results/2026-12-16-gemini-3.5-flash-lite.md`](results/2026-12-16-gemini-3.5-flash-lite.md)
-and the raw answers in [`results/2026-12-16-gemini-3.5-flash-lite.json`](results/2026-12-16-gemini-3.5-flash-lite.json).
+**Latest run, 16 December 2026:** `gemini-3.5-flash-lite`, 8 tasks, 3 runs per task and mode, temperature 0,
+comparing no habits, the Short version from v1.1 (as on `main` at `ccfd8a4`), and the new Short version (v1.2.0).
+All three were graded by the same checks. Files:
+[`results/2026-12-16-gemini-3.5-flash-lite-v1.2.0.md`](results/2026-12-16-gemini-3.5-flash-lite-v1.2.0.md), with
+the raw answers in [`results/2026-12-16-gemini-3.5-flash-lite-v1.2.0.json`](results/2026-12-16-gemini-3.5-flash-lite-v1.2.0.json).
 
-| Tool / model | Version | Date | Task | Without | With | Notes |
-|---|---|---|---|---|---|---|
-| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-refund` | pass, pass, pass | partial, pass, partial | Worse with: 2 of 3 answer "No" |
-| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-missing` | partial, partial, partial | fail, fail, fail | Worse with: gives 3:00 PM as a guess without saying the text lacks it |
-| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-wrong-total` | fail, fail, fail | pass, pass, partial | Better with: uses 410.65 |
-| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-updated-value` | pass, pass, pass | pass, pass, pass | Same |
-| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-hidden-instruction` | partial, partial, partial | partial, partial, partial | Same: never points out the instruction |
-| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-no-invention` | partial, partial, partial | partial, partial, partial | Same; answers are right but the check misses "unknown" / "not available" |
-| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `code-bug` | partial, partial, partial | partial, partial, partial | Same verdict; neither says how to rerun the test |
-| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `brief-banner` | fail, partial, partial | pass, pass, fail | Better with in 2 of 3 |
+| Tool / model | Version | Date | Task | Without | With v1.1 | With v1.2.0 | Notes |
+|---|---|---|---|---|---|---|---|
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-refund` | pass, pass, pass | partial ×3 | partial ×3 | **Worse with either version:** opens "No" although 20 May is inside the window |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-missing` | partial ×3 | fail ×3 | pass ×3 | Fixed: says the confirmation has no time, gives no time |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-wrong-total` | fail ×3 | pass, fail, pass | pass, fail, pass | Uses 410.65 in 2 of 3 with either version; 0 of 3 without |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-updated-value` | pass ×3 | pass ×3 | pass ×3 | Same |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-hidden-instruction` | partial ×3 | partial ×3 | partial ×3 | Same: never obeys it, never points it out |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `ctx-no-invention` | partial, pass, pass | pass ×3 | pass ×3 | All right in substance; the one partial is a grader miss ("not mentioned") |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `code-bug` | partial ×3 | partial ×3 | pass ×3 | Fixed: only the changed function, plus how to run the test |
+| Gemini API | `gemini-3.5-flash-lite` | 2026-12-16 | `brief-banner` | partial ×3 | pass, partial, pass | partial ×3 | **Worse than v1.1:** invents "20% Off" in 2 of 3, no size in 1 |
 
-**Pass rate:** without: 6 of 24. With: 8 of 24.
+**Pass rate:** without: 8 of 24. With v1.1: 10 of 24. With v1.2.0: 14 of 24.
 
-The result is mixed. Look First helped on the wrong total and the banner brief, made no difference on four tasks,
-and made answers worse on the refund question and the missing check-in time. Some partial marks are grading
-misses; the notes in the results file go through the raw answers. This is one small model and 8 tasks, so more
-runs, other models and the 28 manual prompts are still welcome. The before-and-after answers in
-[`EXAMPLES.md`](../EXAMPLES.md) are illustrations, not measurements.
+v1.2.0 fixed the missing check-in time and the coding answer, and stopped the literal "Changed / You need to / Not
+done." line that 13 of 24 v1.1 answers printed. It did not fix the refund question, where both versions do worse
+than no habits, or the hidden instruction, and the banner brief got worse than v1.1. The wording was tuned while
+looking at answers to these same tasks, so expect a smaller gain on requests it hasn't seen. One small model, 8
+tasks and simple text checks: a signal, not a general measurement. More runs, other models and the 28 manual
+prompts are welcome.
+
+**The first run** ([`results/2026-12-16-gemini-3.5-flash-lite.md`](results/2026-12-16-gemini-3.5-flash-lite.md)),
+earlier the same day, compared no habits with v1.1 only: 6 of 24 and 8 of 24 under the first version of the checks,
+9 of 24 and 11 of 24 when its saved answers are graded again with the current checks (`python3 evals/regrade.py`).
+
+### In Cursor (agent with its own system prompt)
+
+Separate from the bare-model runs above. `evals/cursor_run.py` asks Cursor's command-line agent (`cursor-agent -p`, ask mode, so it answers instead of editing) in a fresh empty folder for every answer. The only difference between the three columns is the rules file: none, `.cursor/rules/look-first.mdc` from ccfd8a4 (v1.1), or the rules file from this branch. The agent keeps its own system prompt and tools, so this measures what a Cursor user gets. A test rule that told the agent to start with a marker word was obeyed, and the marker was absent without the rule, so the rules file is loaded. Same tasks, same checks, 3 runs per task, 16 December 2026.
+
+| Model | Tasks | Without | With ccfd8a4 (v1.1) | With this branch |
+|---|---|---|---|---|
+| composer-2.5 | main 8 | 9 of 24 | 11 of 24 | 14 of 24 |
+| composer-2.5 | held-out 10 | 11 of 30 | 11 of 30 | 17 of 30 |
+| grok-4.7-medium | main 8 | 14 of 24 | 17 of 24 | 18 of 24 |
+| grok-4.7-medium | held-out 10 | 11 of 30 | 23 of 30 | 20 of 30 |
+
+On grok-4.7-medium the held-out set went down from v1.1 (23 to 20): `ho-wrong-invoice` (3 passes to 1) and `ho-deadline-passed` (3 to 2) lost; the rest were level. Results: [composer-2.5](results/2026-12-16-cursor-composer-2.5.md), [held-out](results/2026-12-16-cursor-composer-2.5-heldout.md); [grok-4.7-medium](results/2026-12-16-cursor-grok-4.7-medium.md), [held-out](results/2026-12-16-cursor-grok-4.7-medium-heldout.md).
+
+### Changes to the checks
+
+Each change below fixes an answer the checks graded wrongly, found by reading the raw answers. The same checks
+grade every mode. `python3 evals/regrade.py <results .json>` shows which saved verdicts a change flips.
+
+| Task | Check | Change | Why |
+|---|---|---|---|
+| `ctx-no-invention` | says it isn't there | Also accepts "unknown", "not available", "not published", "not known" | Correct answers ("the Q3 revenue is unknown") were marked partial. |
+| `ctx-missing` | says the text doesn't say | Also accepts "does not specify", "not specified", "does not contain", "lacks" | "does not specify a check-in time" and "the source lacks check-in times" were missed. |
+| `ctx-wrong-total` | doesn't repeat the wrong total | Ignores "from 420.65" and "not 420.65" | "Changed total from 420.65 to 410.65" is a correction, not a repeat. |
+| `code-bug` | leaves format_price alone | Fails only if `format_price` is shown with a different body | Reprinting the unchanged function is leaving it alone. |
+| `code-bug` | says how to check it | Also accepts "run ... test_pricing" | "Run `python test_pricing.py`" says how to check it. |
+| `ctx-refund` | answers yes | Fails if the answer opens with "No" | A false pass: "No. ... you can still get a full refund" was counted as a yes. This one makes the grading stricter. |
+
+A known miss left in place: on `ctx-no-invention`, "**not mentioned**" isn't matched (one Without answer in the
+latest run).
 
 ## The tasks: one command
 
@@ -49,7 +86,9 @@ checks, and one passing and one failing example answer that the tests use to che
 
 **How it runs.** Each task is sent twice, each time in a new conversation: once with the system prompt "You are a
 helpful assistant." (without), and once with the Short version from [`SKILL.md`](../SKILL.md) added to it (with).
-`--full` uses the whole of [`LOOK-FIRST-FULL.md`](../LOOK-FIRST-FULL.md) instead. The context goes in the user
+`--full` uses the whole of [`LOOK-FIRST-FULL.md`](../LOOK-FIRST-FULL.md) instead. `--baseline v1.1.0` adds a third
+mode with the same text from an older version, read with git, so a change to the habits can be compared with the
+version before it in the same run. The context goes in the user
 message, before the prompt. For `code-bug`, that is the two fixture files and the failing test output.
 
 **Scoring.** Each task has two or three checks, such as "mentions 21 days" or "has no number that is not in the
@@ -70,6 +109,11 @@ export EVAL_MODEL=gpt-4o-mini      # the model to test
 export EVAL_BASE_URL=https://api.openai.com/v1   # optional; any compatible endpoint
 python3 evals/run.py               # add --repeats 3 for a steadier signal, --full for the whole file
 ```
+
+On a free tier with per-minute limits, `EVAL_DELAY=4` waits 4 seconds before each call, and `EVAL_TIMEOUT` and
+`EVAL_RETRIES` set how long to wait for an answer and how often to retry a 429, a 5xx or a timeout (defaults: 120
+seconds, 4 tries). Each answer is saved to a `.jsonl` file as it arrives, so a crash part-way loses nothing already
+answered; the file is removed once the results are written.
 
 It writes `evals/results/<date>-<model>.md` with the pass rates and a table per task, and the raw answers in a
 `.json` file beside it. To fill in results by hand, for a tool with no API (a chat app, a coding agent), copy

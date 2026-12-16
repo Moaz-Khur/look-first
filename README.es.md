@@ -82,7 +82,10 @@ Windows, un `AGENTS.md` existente, otras opciones: [todas las formas de instalar
 
 ## ¿Funciona?
 
-**Todavía no hay resultados.** Los ejemplos son ilustraciones, no mediciones. [`evals/`](evals) incluye un sistema que
+**Primera medición (16 de diciembre de 2026, `gemini-3.5-flash-lite`, 8 tareas, 3 ejecuciones cada una):** sin
+Look First, 8 de 24 respuestas pasaron todas las comprobaciones; con v1.1, 10 de 24; con v1.2.0, 14 de 24. Mejor en
+3 tareas, igual en 4 y peor en 1 (una pregunta sobre un reembolso). [Resultados y salvedades](evals/README.md#results-so-far).
+El ejemplo de antes y después de esta traducción aún no está al día con el README en inglés. Los ejemplos son ilustraciones, no mediciones. [`evals/`](evals) incluye un sistema que
 ejecuta 8 tareas sin y con Look First, además de 28 prompts manuales y una lista de comprobación de las etiquetas `[checked]` ([`evals/verify-tags.md`](evals/verify-tags.md)):
 
 ```bash

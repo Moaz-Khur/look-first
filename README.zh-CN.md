@@ -81,7 +81,9 @@ Windows、已有的 `AGENTS.md`、其他方式：[所有安装方式](docs/insta
 
 ## 它有效吗？
 
-**目前还没有结果。**示例只是示意，不是测量结果。[`evals/`](evals) 里有一个测试工具，会对 8 个任务分别在不用和用 Look First
+**首次测量（2026 年 12 月 16 日，`gemini-3.5-flash-lite`，8 个任务，各运行 3 次）：**不用 Look First 时，24 个回答中有
+8 个通过全部检查；用 v1.1 时 10 个；用 v1.2.0 时 14 个。3 个任务变好，4 个持平，1 个变差（一个退款问题）。
+[结果与注意事项](evals/README.md#results-so-far)。本译文的前后对比示例尚未与英文 README 同步。示例只是示意，不是测量结果。[`evals/`](evals) 里有一个测试工具，会对 8 个任务分别在不用和用 Look First
 的情况下运行，另有 28 个手动提示词和一份 `[checked]` 标签检查清单（[`evals/verify-tags.md`](evals/verify-tags.md)）：
 
 ```bash
