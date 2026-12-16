@@ -35,6 +35,19 @@ prompts are welcome.
 earlier the same day, compared no habits with v1.1 only: 6 of 24 and 8 of 24 under the first version of the checks,
 9 of 24 and 11 of 24 when its saved answers are graded again with the current checks (`python3 evals/regrade.py`).
 
+### In Cursor (agent with its own system prompt)
+
+Separate from the bare-model runs above. `evals/cursor_run.py` asks Cursor's command-line agent (`cursor-agent -p`, ask mode, so it answers instead of editing) in a fresh empty folder for every answer. The only difference between the three columns is the rules file: none, `.cursor/rules/look-first.mdc` from ccfd8a4 (v1.1), or the rules file from this branch. The agent keeps its own system prompt and tools, so this measures what a Cursor user gets. A test rule that told the agent to start with a marker word was obeyed, and the marker was absent without the rule, so the rules file is loaded. Same tasks, same checks, 3 runs per task, 16 December 2026.
+
+| Model | Tasks | Without | With ccfd8a4 (v1.1) | With this branch |
+|---|---|---|---|---|
+| composer-2.5 | main 8 | 9 of 24 | 11 of 24 | 14 of 24 |
+| composer-2.5 | held-out 10 | 11 of 30 | 11 of 30 | 17 of 30 |
+| grok-4.7-medium | main 8 | 14 of 24 | 17 of 24 | 18 of 24 |
+| grok-4.7-medium | held-out 10 | 11 of 30 | 23 of 30 | 20 of 30 |
+
+On grok-4.7-medium the held-out set went down from v1.1 (23 to 20): `ho-wrong-invoice` (3 passes to 1) and `ho-deadline-passed` (3 to 2) lost; the rest were level. Results: [composer-2.5](results/2026-12-16-cursor-composer-2.5.md), [held-out](results/2026-12-16-cursor-composer-2.5-heldout.md); [grok-4.7-medium](results/2026-12-16-cursor-grok-4.7-medium.md), [held-out](results/2026-12-16-cursor-grok-4.7-medium-heldout.md).
+
 ### Changes to the checks
 
 Each change below fixes an answer the checks graded wrongly, found by reading the raw answers. The same checks
