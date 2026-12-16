@@ -259,6 +259,8 @@ def main(argv=None):
     parser.add_argument("--out", help="folder for the results (default evals/results; a temporary folder for --dry-run)")
     parser.add_argument("--heldout", action="store_true",
                         help="run the held-out tasks in tasks-heldout.json instead (never used to tune the wording)")
+    parser.add_argument("--resume", metavar="FILE.jsonl",
+                        help="carry on a run that stopped: keep the answers saved in this file and ask only for the rest")
     parser.add_argument("--baseline", metavar="REF",
                         help="also run with the text from an older version, read with git (for example v1.1.0)")
     args = parser.parse_args(argv)
@@ -301,13 +303,27 @@ def main(argv=None):
     os.makedirs(out_dir, exist_ok=True)
     base = os.path.join(out_dir, f"{date}-{slug(model_name)}" + ("-full" if args.full else "")
                         + ("-heldout" if args.heldout else ""))
+    done = {}
+    if args.resume:
+        base = args.resume[:-len(".jsonl")] if args.resume.endswith(".jsonl") else args.resume
+        meta["date"] = os.path.basename(base)[:10]
+        with open(base + ".jsonl", encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    row = json.loads(line)
+                    done[(row["task"], row["mode"], row["run"])] = row
 
     # Each answer is saved as it arrives, so a crash or a full disk later loses nothing already paid for.
     rows = []
-    with open(base + ".jsonl", "w", encoding="utf-8") as log:
+    with open(base + ".jsonl", "a" if args.resume else "w", encoding="utf-8") as log:
         for task in tasks:
             for mode in modes:
                 for run in range(1, args.repeats + 1):
+                    if (task["id"], mode, run) in done:
+                        saved = done[(task["id"], mode, run)]
+                        verdict, checks = grade(task, saved["answer"])  # regrade with the current checks
+                        rows.append(dict(saved, verdict=verdict, checks=checks))
+                        continue
                     answer = call(messages(task, mode != "without", texts[mode]))
                     verdict, checks = grade(task, answer)
                     row = {"task": task["id"], "mode": mode, "run": run, "verdict": verdict,

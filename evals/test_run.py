@@ -311,5 +311,25 @@ class FixtureTest(unittest.TestCase):
         self.assertIn("110 != 108.0", result.stderr)
 
 
+
+class ResumeTest(unittest.TestCase):
+    def test_resume_keeps_saved_answers_and_asks_only_for_the_rest(self):
+        import json as _json, tempfile as _tf
+        out = _tf.mkdtemp()
+        run.main(["--dry-run", "--repeats", "1", "--out", out])
+        res = [f for f in os.listdir(out) if f.endswith(".json")][0]
+        rows = _json.load(open(os.path.join(out, res)))["rows"]
+        partial = os.path.join(out, "2026-01-01-dry-run.jsonl")
+        with open(partial, "w") as f:
+            for r in rows[:3]:
+                f.write(_json.dumps(dict(r, answer="SAVED " + r["answer"])) + "\n")
+        run.main(["--dry-run", "--repeats", "1", "--out", out, "--resume", partial])
+        data = _json.load(open(os.path.join(out, "2026-01-01-dry-run.json")))
+        self.assertEqual(len(data["rows"]), len(rows))
+        self.assertTrue(all(r["answer"].startswith("SAVED ") for r in data["rows"][:3]))
+        self.assertFalse(any(r["answer"].startswith("SAVED ") for r in data["rows"][3:]))
+        self.assertEqual(data["meta"]["date"], "2026-01-01")
+        self.assertFalse(os.path.exists(partial))
+
 if __name__ == "__main__":
     unittest.main()
