@@ -70,4 +70,4 @@ of the file is enough:
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | How to translate, add an example or report a mistake. |
 | [`CHANGELOG.md`](../CHANGELOG.md) | What changed in each version. |
 | [`docs/`](.) | All install options, how to know it is working, and making it yours. |
-| `README.*.md` | The README in Chinese, Spanish, Portuguese (Brazil) and Japanese. |
+| `README.*.md` | The README in Chinese, Spanish, Portuguese (Brazil), Japanese, German, French and Hindi. |

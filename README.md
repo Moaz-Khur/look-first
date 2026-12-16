@@ -17,7 +17,10 @@
   <a href="README.zh-CN.md" title="简体中文">🇨🇳</a> ·
   <a href="README.es.md" title="Español">🇪🇸</a> ·
   <a href="README.pt-BR.md" title="Português (Brasil)">🇧🇷</a> ·
-  <a href="README.ja.md" title="日本語">🇯🇵</a>
+  <a href="README.ja.md" title="日本語">🇯🇵</a> ·
+  <a href="README.de.md" title="Deutsch">🇩🇪</a> ·
+  <a href="README.fr.md" title="Français">🇫🇷</a> ·
+  <a href="README.hi.md" title="हिन्दी">🇮🇳</a>
 </p>
 
 ## Before and after
