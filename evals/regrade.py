@@ -6,15 +6,21 @@ No model is called. It prints the pass counts before and after, and every answer
 to the checks can be seen to do what it says and nothing else. The results files are not changed.
 """
 import json
+import os
 import sys
 
 import run
 
 
+def tasks_for(meta):
+    name = meta.get("tasks", "tasks.json")
+    return {t["id"]: t for t in run.load_tasks(os.path.join(run.HERE, name))}
+
+
 def regrade(path):
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
-    tasks = {t["id"]: t for t in run.load_tasks()}
+    tasks = tasks_for(data["meta"])
     changed = []
     for row in data["rows"]:
         verdict, checks = run.grade(tasks[row["task"]], row["answer"])
@@ -29,7 +35,7 @@ def main(argv=None):
         raise SystemExit("Usage: python3 evals/regrade.py <results .json>")
     data, changed = regrade(argv[0])
     meta = data["meta"]
-    tasks = {t["id"]: t for t in run.load_tasks()}
+    tasks = tasks_for(meta)
     new_rows = [dict(r) for r in data["rows"]]
     for r in new_rows:
         r["verdict"] = run.grade(tasks[r["task"]], r["answer"])[0]

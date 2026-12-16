@@ -46,6 +46,9 @@ def read(path):
         return f.read().replace("\r\n", "\n")
 
 
+HELDOUT = os.path.join(HERE, "tasks-heldout.json")
+
+
 def load_tasks(path=os.path.join(HERE, "tasks.json")):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
@@ -222,6 +225,7 @@ def report(rows, tasks, meta):
     out += [
         f"- Date: {meta['date']}",
         f"- Model: {meta['model']}",
+        f"- Tasks: {meta.get('tasks', 'tasks.json')}",
         f"- Endpoint: {meta['endpoint']}",
         f"- With Look First: {meta['variant']}",
         *([f"- Also run with the same text from {meta['baseline']}, shown as \"With {meta['baseline']}\""]
@@ -253,15 +257,18 @@ def main(argv=None):
     parser.add_argument("--task", action="append", help="run only this task id (repeatable)")
     parser.add_argument("--repeats", type=int, default=1, help="runs per task and mode (default 1)")
     parser.add_argument("--out", help="folder for the results (default evals/results; a temporary folder for --dry-run)")
+    parser.add_argument("--heldout", action="store_true",
+                        help="run the held-out tasks in tasks-heldout.json instead (never used to tune the wording)")
     parser.add_argument("--baseline", metavar="REF",
                         help="also run with the text from an older version, read with git (for example v1.1.0)")
     args = parser.parse_args(argv)
 
-    tasks = load_tasks()
+    task_file = HELDOUT if args.heldout else os.path.join(HERE, "tasks.json")
+    tasks = load_tasks(task_file)
     if args.task:
         tasks = [t for t in tasks if t["id"] in args.task]
         if not tasks:
-            raise SystemExit("No task with that id. Ids: " + ", ".join(t["id"] for t in load_tasks()))
+            raise SystemExit("No task with that id. Ids: " + ", ".join(t["id"] for t in load_tasks(task_file)))
 
     temperature = float(os.environ.get("EVAL_TEMPERATURE", "0"))
     if args.dry_run:
@@ -286,12 +293,14 @@ def main(argv=None):
     date = datetime.date.today().isoformat()
     meta = {"date": date, "model": model_name, "endpoint": endpoint, "repeats": args.repeats,
             "variant": "LOOK-FIRST-FULL.md" if args.full else "Short version (SKILL.md)",
-            "temperature": temperature, "dry_run": args.dry_run, "modes": modes}
+            "temperature": temperature, "dry_run": args.dry_run, "modes": modes,
+            "tasks": os.path.basename(task_file)}
     if args.baseline:
         meta["baseline"] = args.baseline
     out_dir = args.out or (tempfile.mkdtemp(prefix="look-first-eval-") if args.dry_run else os.path.join(HERE, "results"))
     os.makedirs(out_dir, exist_ok=True)
-    base = os.path.join(out_dir, f"{date}-{slug(model_name)}" + ("-full" if args.full else ""))
+    base = os.path.join(out_dir, f"{date}-{slug(model_name)}" + ("-full" if args.full else "")
+                        + ("-heldout" if args.heldout else ""))
 
     # Each answer is saved as it arrives, so a crash or a full disk later loses nothing already paid for.
     rows = []

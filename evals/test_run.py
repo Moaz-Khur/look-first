@@ -243,6 +243,44 @@ class RegradeTest(unittest.TestCase):
         self.assertEqual([(r["mode"], v) for r, v, _ in changed], [("with", "pass")])
 
 
+class HeldoutTest(unittest.TestCase):
+    """The held-out tasks: written before any model answered them, and never used to tune the wording."""
+
+    def test_heldout_file(self):
+        tasks = run.load_tasks(run.HELDOUT)
+        self.assertGreaterEqual(len(tasks), 8)
+        ids = [t["id"] for t in tasks]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertFalse(set(ids) & {t["id"] for t in run.load_tasks()})
+        for task in tasks:
+            with self.subTest(task=task["id"]):
+                for field in ("id", "kind", "prompt", "look_for", "checks", "examples"):
+                    self.assertIn(field, task)
+                for check in task["checks"]:
+                    self.assertIn(check["type"], run.CHECK_TYPES)
+                for name in task.get("context_files", []):
+                    self.assertTrue(os.path.exists(os.path.join(run.HERE, name)), name)
+                self.assertEqual(run.grade(task, task["examples"]["pass"])[0], "pass")
+                self.assertEqual(run.grade(task, task["examples"]["fail"])[0], "fail")
+
+    def test_heldout_dry_run(self):
+        with tempfile.TemporaryDirectory() as out, redirect_stdout(io.StringIO()):
+            self.assertEqual(run.main(["--dry-run", "--heldout", "--out", out]), 0)
+            files = sorted(os.listdir(out))
+            self.assertTrue(files[0].endswith("-heldout.json"), files)
+            with open(os.path.join(out, files[0]), encoding="utf-8") as f:
+                data = json.load(f)
+        self.assertEqual(data["meta"]["tasks"], "tasks-heldout.json")
+        self.assertEqual(len(data["rows"]), 2 * len(run.load_tasks(run.HELDOUT)))
+
+    def test_delivery_bug_reproduces(self):
+        folder = os.path.join(run.HERE, "fixtures", "delivery")
+        result = subprocess.run([sys.executable, "-B", "-m", "unittest", "-q"], cwd=folder,
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("4.95 != 0", result.stderr)
+
+
 class DryRunTest(unittest.TestCase):
     def test_dry_run_writes_results(self):
         with tempfile.TemporaryDirectory() as out, redirect_stdout(io.StringIO()):
