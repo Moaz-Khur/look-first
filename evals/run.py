@@ -8,6 +8,9 @@ A real run talks to any OpenAI-compatible chat completions endpoint, set with en
     EVAL_API_KEY    the key (OPENAI_API_KEY is used if this is not set)
     EVAL_MODEL      the model name, for example gpt-4o-mini
     EVAL_BASE_URL   optional; default https://api.openai.com/v1
+    EVAL_DELAY      optional; seconds to wait before each call, for per-minute limits (default 0)
+    EVAL_TIMEOUT    optional; seconds to wait for each answer (default 120)
+    EVAL_RETRIES    optional; attempts per call on 429, 5xx or a timeout (default 4)
 
 Each task is sent twice, in a fresh conversation each time:
 
@@ -119,23 +122,44 @@ def dry_run_model(msgs):
     return "DRY RUN: no model was called."
 
 
-def api_model(base_url, api_key, model, temperature=0.0, timeout=120, opener=urllib.request.urlopen):
+def api_model(base_url, api_key, model, temperature=0.0, timeout=120, opener=urllib.request.urlopen,
+              delay=0.0, retries=4, sleep=time.sleep):
+    """Calls an OpenAI-compatible endpoint.
+
+    delay: seconds to wait before each call, to stay under a per-minute limit (EVAL_DELAY).
+    retries: attempts per call when the endpoint is busy, rate-limited or slow (EVAL_RETRIES).
+    """
     url = base_url.rstrip("/") + "/chat/completions"
 
     def call(msgs):
+        if delay > 0:
+            sleep(delay)
         body = json.dumps({"model": model, "messages": msgs, "temperature": temperature}).encode("utf-8")
         request = urllib.request.Request(url, data=body, headers={
             "Authorization": f"Bearer {api_key}", "Content-Type": "application/json"})
-        for attempt in range(4):
+        for attempt in range(retries):
             try:
                 with opener(request, timeout=timeout) as response:
                     data = json.loads(response.read().decode("utf-8"))
                 return data["choices"][0]["message"]["content"] or ""
             except urllib.error.HTTPError as error:
-                if error.code in (429, 500, 502, 503) and attempt < 3:
-                    time.sleep(2 ** attempt * 5)
+                if error.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
+                    wait = 2 ** attempt * 5
+                    try:
+                        wait = max(wait, float(error.headers.get("Retry-After") or 0))
+                    except (AttributeError, ValueError):
+                        pass
+                    print(f"  HTTP {error.code}; waiting {wait:.0f}s and retrying", file=sys.stderr)
+                    sleep(min(wait, 120))
                     continue
                 raise SystemExit(f"The API returned {error.code}: {error.read()[:300]!r}")
+            except (TimeoutError, ConnectionError, urllib.error.URLError) as error:
+                if attempt < retries - 1:
+                    wait = 2 ** attempt * 5
+                    print(f"  {type(error).__name__}; waiting {wait}s and retrying", file=sys.stderr)
+                    sleep(wait)
+                    continue
+                raise SystemExit(f"The API did not answer: {error}")
     return call
 
 
@@ -216,7 +240,10 @@ def main(argv=None):
         endpoint = os.environ.get("EVAL_BASE_URL", "https://api.openai.com/v1")
         if not api_key or not model_name:
             raise SystemExit("Set EVAL_API_KEY (or OPENAI_API_KEY) and EVAL_MODEL, or use --dry-run.")
-        call = api_model(endpoint, api_key, model_name, temperature)
+        call = api_model(endpoint, api_key, model_name, temperature,
+                         timeout=float(os.environ.get("EVAL_TIMEOUT", "120")),
+                         delay=float(os.environ.get("EVAL_DELAY", "0")),
+                         retries=int(os.environ.get("EVAL_RETRIES", "4")))
 
     habit_text = habits(args.full)
     rows = []
