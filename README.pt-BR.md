@@ -292,6 +292,13 @@ curl.exe -s https://raw.githubusercontent.com/Moaz-Khur/look-first/main/AGENTS.m
 
 Se o seu agente lê outro nome de arquivo, salve com esse nome.
 
+**Fixar uma versão (opcional):** os comandos acima sempre baixam a versão mais recente de `main`. Para ficar
+numa versão publicada, troque `main` na URL pela tag dela, por exemplo `v1.0.0`:
+
+```bash
+curl -o AGENTS.md https://raw.githubusercontent.com/Moaz-Khur/look-first/v1.0.0/AGENTS.md
+```
+
 ### Em outra ferramenta que aceita skills
 
 Coloque `SKILL.md` numa pasta chamada `look-first` dentro da pasta de skills da sua ferramenta. As poucas linhas entre

@@ -17,7 +17,9 @@ New here? Look for issues labelled
    - the `## About me`, `## My rules` and `## My lessons` example block
 3. Add your language to the language bar near the top of your new file (the row of flags under the badges). You don't need to edit the other READMEs: the
    maintainer adds your language to them after merging.
-4. Open a pull request titled `Translation: <language>`.
+4. Run `python3 scripts/sync.py --check`. It checks that your file has the same install commands as `README.md`
+   and links to the other languages.
+5. Open a pull request titled `Translation: <language>`.
 
 `SKILL.md` itself stays in English, so the habits are the same for everyone.
 
@@ -53,8 +55,35 @@ with the tool, how you installed it, and what changed. Install problems are espe
 Edit only `SKILL.md`. Say in the pull request what went wrong without the change, ideally with a real example. Keep
 it general: rules for one tool or one company belong in your own copy, not here.
 
-`AGENTS.md`, `.cursor/rules/look-first.mdc` and `skills/look-first/SKILL.md` are copies of `SKILL.md`. You may update
-them too, or leave that to the maintainer.
+`AGENTS.md`, `.cursor/rules/look-first.mdc` and `skills/look-first/SKILL.md` are built from `SKILL.md`. Don't edit
+them by hand. After changing `SKILL.md`, run:
+
+```bash
+python3 scripts/sync.py
+```
+
+### Changing the install commands or links in README.md
+
+The translated READMEs are written by people, so no script rewrites them. When you change an install command or the
+language bar in `README.md`, make the same change in each `README.<language>.md`, then check:
+
+```bash
+python3 scripts/sync.py --check
+```
+
+If you can't write the other languages, copy the command across and say so in the pull request; a translator can
+fix the words around it later.
+
+### Checks to run before a pull request
+
+The same checks run on every push and pull request. They need only Python 3:
+
+```bash
+python3 .github/check.py          # the Short version stays under 1,500 characters
+python3 scripts/sync.py --check   # the copies match SKILL.md, translations share the install commands
+python3 scripts/check_links.py    # relative links and #anchors point somewhere real
+python3 evals/validate.py         # the eval prompts are valid
+```
 
 ## Good to know
 

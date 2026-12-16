@@ -274,6 +274,12 @@ curl.exe -s https://raw.githubusercontent.com/Moaz-Khur/look-first/main/AGENTS.m
 
 如果你的智能体读取别的文件名，就用那个名字保存。
 
+**固定版本（可选）：** 上面的命令总是下载最新的 `main`。要停留在已发布的版本上，把 URL 中的 `main` 换成它的标签，例如 `v1.0.0`：
+
+```bash
+curl -o AGENTS.md https://raw.githubusercontent.com/Moaz-Khur/look-first/v1.0.0/AGENTS.md
+```
+
 ### 在其他支持技能（skills）的工具中
 
 把 `SKILL.md` 放进工具的技能文件夹里一个名为 `look-first` 的文件夹中。文件顶部两条 `---` 之间的几行告诉工具什么时候使用它。不支持技能的工具会把它们当作普通文本读取。

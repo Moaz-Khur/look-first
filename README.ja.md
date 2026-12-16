@@ -282,6 +282,12 @@ curl.exe -s https://raw.githubusercontent.com/Moaz-Khur/look-first/main/AGENTS.m
 
 別のファイル名を読むエージェントなら、その名前で保存してください。
 
+**バージョンを固定する（任意）：** 上のコマンドは常に最新の `main` をダウンロードします。リリース済みのバージョンに固定するには、URL の `main` をそのタグ（例：`v1.0.0`）に置き換えます。
+
+```bash
+curl -o AGENTS.md https://raw.githubusercontent.com/Moaz-Khur/look-first/v1.0.0/AGENTS.md
+```
+
 ### スキル（skills）に対応したほかのツールで
 
 ツールのスキル用フォルダーの中に `look-first` という名前のフォルダーを作り、そこに `SKILL.md` を置きます。先頭の `---` で囲まれた数行が、いつ使うかをツールに伝えます。スキルに対応していないツールは、それを普通のテキストとして読むだけです。

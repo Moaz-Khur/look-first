@@ -385,8 +385,8 @@ of the file is enough:
 - **Report a mistake the habits don't cover:** what you asked, what the AI did, and which habit would have stopped
   it. Good ones may become new examples.
 - **Translations:** new languages and fixes to the existing ones are welcome.
-- **Changing the habits:** edit `SKILL.md`. `AGENTS.md`, `.cursor/rules/look-first.mdc` and `skills/look-first/SKILL.md` are copies of it, so
-  update them in the same change.
+- **Changing the habits:** edit `SKILL.md`, then run `python3 scripts/sync.py`. It rebuilds `AGENTS.md`,
+  `.cursor/rules/look-first.mdc` and `skills/look-first/SKILL.md` from it; `--check` fails when one has drifted.
 
 ## License
 
