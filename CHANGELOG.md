@@ -3,6 +3,22 @@
 All notable changes to Look First are listed here. Versions follow the tags on the
 [releases page](https://github.com/Moaz-Khur/look-first/releases).
 
+## [Unreleased]
+
+### Changed
+
+- README: a coding before and after now comes straight after the one-line pitch, the source tags come next, and
+  the page is about a quarter of its old length. The full install instructions, "How to know it is working",
+  "Make it yours" and the list of files moved to `docs/install.md` and `docs/make-it-yours.md`.
+- The habits have short names, used in the README, the full file and the short version: Read the intent, Use what's
+  known, Brief first, Look first, The finished thing, Show the tags, Only what you've seen, Prove it, Stay in scope,
+  Weigh it, Done when, Hold your ground, Stop and notice, One lesson.
+
+### Added
+
+- `AGENTS.short.md`: the short version as a rules file (about 500 tokens), for a lighter `AGENTS.md` or Cursor rule.
+  It is built by `scripts/sync.py`, and `--check` fails if it drifts.
+
 ## [1.1.0] - 2026-12-16
 
 ### Changed

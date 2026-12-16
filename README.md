@@ -72,7 +72,7 @@ Windows, existing `AGENTS.md`, other options: [all install options](docs/install
 | File | Size | Use it for |
 |---|---|---|
 | [`SKILL.md`](SKILL.md): the short version | about 600 tokens | Every chat. Default for the plugins and Gemini CLI; points to the full file for high-stakes work. |
-| [`AGENTS.short.md`](AGENTS.short.md): the short version as a rules file | about 600 tokens | `AGENTS.md` or a Cursor rule, for a lighter option; keep `LOOK-FIRST-FULL.md` beside it. |
+| [`AGENTS.short.md`](AGENTS.short.md): the short version as a rules file | about 500 tokens | `AGENTS.md` or a Cursor rule, for a lighter option; keep `LOOK-FIRST-FULL.md` beside it. |
 | [`LOOK-FIRST-FULL.md`](LOOK-FIRST-FULL.md), [`AGENTS.md`](AGENTS.md), the [Cursor rule](.cursor/rules/look-first.mdc) | about 7,800 tokens | High-stakes work, or a rules file that can't load a second file. |
 
 ## Does it work?

@@ -76,8 +76,8 @@ How, by tool:
 - **Tools with skills, and Gemini CLI:** they load `SKILL.md`, which tells the AI to read `LOOK-FIRST-FULL.md` from
   the same folder for these tasks.
 - **A single rules file (`AGENTS.md`, a Cursor rule):** the ready-made ones hold this whole file, because one
-  downloaded file can't load a second. To keep it lighter, use `SKILL.md` as the rules file and keep
-  `LOOK-FIRST-FULL.md` beside it.
+  downloaded file can't load a second. To keep it lighter, use `AGENTS.short.md` (the short version as a rules
+  file) and keep `LOOK-FIRST-FULL.md` beside it.
 - **Chat apps:** paste the short version into custom instructions. For a high-stakes chat, paste this whole file at
   the start of that chat.
 
