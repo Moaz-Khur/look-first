@@ -82,7 +82,10 @@ Windows, `AGENTS.md` existant, autres options : [toutes les options d'installati
 
 ## Est-ce que ça marche ?
 
-**Pas encore de résultats.** Les exemples sont des illustrations, pas des mesures. [`evals/`](evals) contient un outil
+**Première mesure (16 décembre 2026, `gemini-3.5-flash-lite`, 8 tâches, 3 essais chacune) :** sans Look First,
+8 réponses sur 24 passent tous les contrôles ; avec la v1.1, 10 sur 24 ; avec la v1.2.0, 14 sur 24. Mieux sur
+3 tâches, pareil sur 4, moins bien sur 1 (une question de remboursement). [Résultats et réserves](evals/README.md#results-so-far).
+L'exemple avant/après de cette traduction n'est pas encore à jour par rapport au README anglais. Les exemples sont des illustrations, pas des mesures. [`evals/`](evals) contient un outil
 qui exécute 8 tâches sans et avec Look First, ainsi que 28 prompts à essayer à la main et une liste de contrôle des
 étiquettes `[checked]` ([`evals/verify-tags.md`](evals/verify-tags.md)) :
 

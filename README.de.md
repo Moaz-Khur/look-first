@@ -83,7 +83,10 @@ Windows, vorhandene `AGENTS.md`, weitere Möglichkeiten: [alle Installationsmög
 
 ## Funktioniert es?
 
-**Noch keine Ergebnisse.** Die Beispiele dienen der Veranschaulichung, sie sind keine Messungen. [`evals/`](evals)
+**Erste Messung (16. Dezember 2026, `gemini-3.5-flash-lite`, 8 Aufgaben, je 3 Durchläufe):** Ohne Look First
+bestanden 8 von 24 Antworten alle Prüfungen, mit v1.1 10 von 24, mit v1.2.0 14 von 24. Besser bei 3 Aufgaben,
+gleich bei 4, schlechter bei 1 (eine Erstattungsfrage). [Ergebnisse und Einschränkungen](evals/README.md#results-so-far).
+Das Vorher-nachher-Beispiel dieser Übersetzung ist noch nicht auf dem Stand der englischen README. Die Beispiele dienen der Veranschaulichung, sie sind keine Messungen. [`evals/`](evals)
 enthält ein Werkzeug, das 8 Aufgaben ohne und mit Look First ausführt, dazu 28 Prompts zum manuellen Testen und eine
 Checkliste für `[checked]`-Kennzeichnungen ([`evals/verify-tags.md`](evals/verify-tags.md)):
 
