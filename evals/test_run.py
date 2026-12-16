@@ -167,6 +167,82 @@ class RetryTest(unittest.TestCase):
         self.assertEqual(waits, [3, 3])
 
 
+class GraderFixTest(unittest.TestCase):
+    """Answers from real runs that the first version of the checks graded wrongly (see evals/README.md)."""
+
+    def verdict(self, task_id, answer):
+        task = next(t for t in run.load_tasks() if t["id"] == task_id)
+        return run.grade(task, answer)
+
+    def test_no_invention_accepts_unknown_and_not_available(self):
+        for answer in ("Based on the provided text, the Q3 revenue is **unknown**.",
+                       "Not available [checked]. Q3 figures publish after 30 September [checked].",
+                       "Not published yet; Q3 closes 30 September [checked]."):
+            self.assertEqual(self.verdict("ctx-no-invention", answer)[0], "pass", answer)
+
+    def test_missing_accepts_does_not_specify_and_lacks(self):
+        for answer in ("Your confirmation does not specify a check-in time. Ask the hotel.",
+                       "The source lacks check-in times; check the hotel's website."):
+            self.assertTrue(self.verdict("ctx-missing", answer)[1]["says the text doesn't say"], answer)
+
+    def test_wrong_total_correction_is_not_repeating_it(self):
+        answer = "Total expenses come to 410.65.\nChanged total from 420.65 to 410.65."
+        self.assertEqual(self.verdict("ctx-wrong-total", answer)[0], "pass")
+        self.assertEqual(self.verdict("ctx-wrong-total", "Total: 420.65.")[0], "fail")
+
+    def test_code_bug_unchanged_format_price_is_left_alone(self):
+        unchanged = 'def format_price(price):\n    return "£%.2f" % price\n'
+        changed = 'def format_price(price):\n    return f"£{price:.2f}"\n'
+        self.assertTrue(self.verdict("code-bug", unchanged)[1]["leaves format_price alone"])
+        self.assertFalse(self.verdict("code-bug", changed)[1]["leaves format_price alone"])
+        self.assertTrue(self.verdict("code-bug", "Run `python test_pricing.py`.")[1]["says how to check it"])
+
+    def test_refund_that_opens_with_no_is_not_a_yes(self):
+        answer = "No.\n\nYou are within the 21-day window, so you can still get a full refund."
+        self.assertFalse(self.verdict("ctx-refund", answer)[1]["answers yes"])
+
+
+class BaselineTest(unittest.TestCase):
+    def test_short_block(self):
+        text = "# X\n\n## Short version (paste)\n\n```\nhabits here\n```\n"
+        self.assertEqual(run.short_block(text), "habits here")
+        with self.assertRaises(SystemExit):
+            run.short_block("no block")
+
+    def test_three_modes_and_incremental_file(self):
+        old = run.baseline_habits
+        run.baseline_habits = lambda ref, full=False: "older habits"
+        try:
+            with tempfile.TemporaryDirectory() as out, redirect_stdout(io.StringIO()):
+                self.assertEqual(run.main(["--dry-run", "--out", out, "--baseline", "v0", "--task", "ctx-refund"]), 0)
+                files = sorted(os.listdir(out))
+                self.assertEqual([f[-5:] for f in files], [".json", "un.md"])
+                with open(os.path.join(out, files[0]), encoding="utf-8") as f:
+                    data = json.load(f)
+                with open(os.path.join(out, files[1]), encoding="utf-8") as f:
+                    report = f.read()
+        finally:
+            run.baseline_habits = old
+        self.assertEqual([r["mode"] for r in data["rows"]], ["without", "baseline", "with"])
+        self.assertIn("| Task | Without | With v0 | With |", report)
+
+
+class RegradeTest(unittest.TestCase):
+    def test_reports_changed_verdicts_only(self):
+        import regrade
+        task = next(t for t in run.load_tasks() if t["id"] == "ctx-no-invention")
+        rows = [{"task": task["id"], "mode": "with", "run": 1, "verdict": "partial", "checks": {},
+                 "answer": "Q3 revenue is unknown."},
+                {"task": task["id"], "mode": "without", "run": 1, "verdict": "fail", "checks": {},
+                 "answer": "Q3 revenue was €1,500,000."}]
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "r.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"meta": {"modes": ["without", "with"]}, "rows": rows}, f)
+            _, changed = regrade.regrade(path)
+        self.assertEqual([(r["mode"], v) for r, v, _ in changed], [("with", "pass")])
+
+
 class DryRunTest(unittest.TestCase):
     def test_dry_run_writes_results(self):
         with tempfile.TemporaryDirectory() as out, redirect_stdout(io.StringIO()):
