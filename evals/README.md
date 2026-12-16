@@ -39,6 +39,12 @@ python3 evals/validate.py
 Some prompts depend on the setup: `costly-03` and `done-01` need a small project or file, and prompts about
 current facts depend on the date. Write down what you used.
 
+## Checking the tags
+
+To test whether each `[checked]` tag in an answer is backed by something the assistant actually did, follow
+[`verify-tags.md`](verify-tags.md). [`list_checked.py`](list_checked.py) lists the tagged lines of a saved
+transcript so none is missed.
+
 ## Sharing results
 
 Open an issue or pull request with:
