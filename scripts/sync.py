@@ -44,6 +44,23 @@ questions, anything that will be published or sent to other people, and anything
 <!-- Built from LOOK-FIRST-FULL.md by scripts/sync.py. Edit that file, not this one. -->
 """
 
+# AGENTS.short.md: the short version as a rules file, for a lighter AGENTS.md or Cursor rule.
+AGENTS_SHORT = """# Look First (short version)
+
+Working habits for better, checkable answers. This is the short version: follow it on every request.
+
+**For high-stakes work, read the full habits once, at the start of the task:** code changes, money, legal or health
+questions, anything that will be published or sent to other people, and anything hard to undo. They are in
+`LOOK-FIRST-FULL.md`, in the same folder as this file if it was downloaded with it, or at
+{url}
+
+## Short version
+
+{short}
+
+<!-- Built from LOOK-FIRST-FULL.md by scripts/sync.py. Edit that file, not this one. -->
+"""
+
 CURSOR_FRONT_MATTER = (
     "---\n"
     "description: Working habits for better, checkable answers. Work out what the user means, use what is already"
@@ -87,6 +104,7 @@ def targets():
         "skills/look-first/SKILL.md": compact,
         "skills/look-first/LOOK-FIRST-FULL.md": full,
         "AGENTS.md": full,
+        "AGENTS.short.md": AGENTS_SHORT.format(url=FULL_URL, short=short_version(full)),
         ".cursor/rules/look-first.mdc": CURSOR_FRONT_MATTER + full,
     }
 

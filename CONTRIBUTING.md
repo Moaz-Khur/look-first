@@ -55,7 +55,7 @@ with the tool, how you installed it, and what changed. Install problems are espe
 Edit only `LOOK-FIRST-FULL.md`. Say in the pull request what went wrong without the change, ideally with a real example. Keep
 it general: rules for one tool or one company belong in your own copy, not here.
 
-`SKILL.md` (the short version), `AGENTS.md`, `.cursor/rules/look-first.mdc` and the files in `skills/look-first/` are
+`SKILL.md` (the short version), `AGENTS.md`, `AGENTS.short.md`, `.cursor/rules/look-first.mdc` and the files in `skills/look-first/` are
 built from `LOOK-FIRST-FULL.md`. Don't edit them by hand. After changing `LOOK-FIRST-FULL.md`, run:
 
 ```bash
