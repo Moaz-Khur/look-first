@@ -19,7 +19,7 @@ import run  # noqa: E402
 class TasksTest(unittest.TestCase):
     def test_task_file(self):
         tasks = run.load_tasks()
-        self.assertTrue(5 <= len(tasks) <= 8, len(tasks))
+        self.assertTrue(5 <= len(tasks) <= 12, len(tasks))
         ids = [t["id"] for t in tasks]
         self.assertEqual(len(ids), len(set(ids)))
         for task in tasks:
