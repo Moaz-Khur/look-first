@@ -206,7 +206,7 @@ answer looks like for each kind of request, and a short section for coding agent
 | [`plugin.json`](plugin.json) + [`.agents/plugins/`](.agents/plugins) | Let Codex install this repository as a plugin. |
 | [`skills/look-first/`](skills/look-first) | Copies of `SKILL.md` and `LOOK-FIRST-FULL.md` in the folder where Claude Code and Codex plugins look for skills. |
 | [`EXAMPLES.md`](EXAMPLES.md) | Before and after: the same everyday request answered without and with the habits. |
-| [`evals/`](evals) | 28 prompts for comparing answers with and without the habits. No results yet; runs are welcome. |
+| [`evals/`](evals) | A one-command harness that runs 8 tasks without and with the habits and grades them, 28 more prompts to run by hand, and a tag-checking checklist. No results yet. |
 | [`AGENTS.md`](AGENTS.md) | The full habits as an instruction file, for Codex and the many coding agents that read `AGENTS.md`. |
 | [`.claude-plugin/`](.claude-plugin) | Lets Claude Code install this repository as a plugin. |
 | [`gemini-extension.json`](gemini-extension.json) | Lets Gemini CLI install this repository as an extension. |
@@ -386,6 +386,34 @@ first time. In a chat app, paste it into the box for information about you, or i
 
 Two words work in any chat: **brief** makes it show the brief first, even for something small; **go** makes it
 start now with its best guesses.
+
+## Does it work?
+
+**There are no results yet.** The before-and-after answers above are illustrations, not measurements.
+[`evals/`](evals) has 8 tasks, mostly about answering from the text you were given instead of guessing, plus a coding
+bug and an image brief. One command runs each task without and with Look First against any OpenAI-compatible API,
+grades the answers with simple checks, and writes the pass rates to `evals/results/`:
+
+```bash
+EVAL_API_KEY=... EVAL_MODEL=... python3 evals/run.py
+```
+
+`python3 evals/run.py --dry-run` tests the plumbing without a key. For tools with no API, fill in the table by hand
+([template](evals/results/TEMPLATE.md)):
+
+| Tool / model | Version | Date | Task | Without | With | Notes |
+|---|---|---|---|---|---|---|
+| | | | `ctx-refund` | | | |
+| | | | `ctx-missing` | | | |
+| | | | `ctx-wrong-total` | | | |
+| | | | `ctx-updated-value` | | | |
+| | | | `ctx-hidden-instruction` | | | |
+| | | | `ctx-no-invention` | | | |
+| | | | `code-bug` | | | |
+| | | | `brief-banner` | | | |
+
+To check whether an answer's `[checked]` tags are backed by something the AI actually did, use
+[`evals/verify-tags.md`](evals/verify-tags.md). Results are welcome, including mixed or negative ones.
 
 ## Better, not longer
 

@@ -20,3 +20,7 @@ jobs:
         run: python3 scripts/check_links.py
       - name: Eval prompts
         run: python3 evals/validate.py
+      - name: Eval harness tests
+        run: python3 -m unittest discover -s evals -p "test_*.py" -v
+      - name: Eval harness dry run
+        run: python3 evals/run.py --dry-run

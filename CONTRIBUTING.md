@@ -36,9 +36,9 @@ Keep it short, realistic and free of real names, companies and personal details.
 
 ### 3. Run the evals
 
-[`evals/`](evals) has a set of prompts for comparing answers with and without the habits. There are no results yet.
-Run them as described in [`evals/README.md`](evals/README.md) and share what you find, including mixed or negative
-results.
+[`evals/`](evals) runs 8 tasks with and without the habits in one command (`python3 evals/run.py`, with an API key),
+and has 28 more prompts to run by hand. There are no results yet. Run them as described in
+[`evals/README.md`](evals/README.md) and share what you find, including mixed or negative results.
 
 ### 4. Report a mistake the habits don't cover
 
@@ -83,6 +83,8 @@ python3 .github/check.py          # the Short version stays under 1,500 characte
 python3 scripts/sync.py --check   # the copies match LOOK-FIRST-FULL.md, translations share the install commands
 python3 scripts/check_links.py    # relative links and #anchors point somewhere real
 python3 evals/validate.py         # the eval prompts are valid
+python3 -m unittest discover -s evals -p "test_*.py"   # the eval harness and its grader
+python3 evals/run.py --dry-run    # the eval harness runs end to end, without a model
 ```
 
 ## Good to know
