@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: If you use Look First, please cite it as below.
+title: "Look First: working habits for better, checkable answers from any AI"
+type: software
+authors:
+  - name: Moaz-Khur
+    website: https://github.com/Moaz-Khur
+repository-code: https://github.com/Moaz-Khur/look-first
+license: MIT
+version: 1.0.0
+date-released: 2026-12-16

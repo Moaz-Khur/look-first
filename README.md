@@ -195,6 +195,7 @@ answer looks like for each kind of request, and a short section for coding agent
 | [`LICENSE`](LICENSE) | MIT: free to use, copy, change and share. |
 | [`assets/`](assets) | The logo. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to translate, add an example or report a mistake. |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version. |
 | `README.*.md` | This page in Chinese, Spanish, Portuguese (Brazil) and Japanese. |
 
 ---
@@ -306,6 +307,15 @@ curl.exe -s https://raw.githubusercontent.com/Moaz-Khur/look-first/main/AGENTS.m
 ```
 
 If your agent reads a different file name, save it under that name instead.
+
+**Pin a version (optional):** the commands above always download the latest `main`. To stay on a released version,
+replace `main` in the URL with its tag, for example `v1.0.0`:
+
+```bash
+curl -o AGENTS.md https://raw.githubusercontent.com/Moaz-Khur/look-first/v1.0.0/AGENTS.md
+```
+
+Released versions are listed on the [releases page](https://github.com/Moaz-Khur/look-first/releases).
 
 ### In another tool that supports skills
 
