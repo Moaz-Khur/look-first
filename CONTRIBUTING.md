@@ -21,7 +21,7 @@ New here? Look for issues labelled
    and links to the other languages.
 5. Open a pull request titled `Translation: <language>`.
 
-`SKILL.md` itself stays in English, so the habits are the same for everyone.
+The habits themselves (`LOOK-FIRST-FULL.md` and `SKILL.md`) stay in English, so they are the same for everyone.
 
 ### 2. Add a before-and-after example
 
@@ -30,7 +30,7 @@ Add it to the end of `EXAMPLES.md`, in the same shape as the others:
 - **Request:** typed the way people really type.
 - **Without the habits:** a typical weak answer.
 - **With the habits:** the better answer.
-- **Habit:** which habit made the difference, with its section number in `SKILL.md`.
+- **Habit:** which habit made the difference, with its section number in `LOOK-FIRST-FULL.md`.
 
 Keep it short, realistic and free of real names, companies and personal details.
 
@@ -52,11 +52,11 @@ with the tool, how you installed it, and what changed. Install problems are espe
 
 ### 6. Change the habits themselves
 
-Edit only `SKILL.md`. Say in the pull request what went wrong without the change, ideally with a real example. Keep
+Edit only `LOOK-FIRST-FULL.md`. Say in the pull request what went wrong without the change, ideally with a real example. Keep
 it general: rules for one tool or one company belong in your own copy, not here.
 
-`AGENTS.md`, `.cursor/rules/look-first.mdc` and `skills/look-first/SKILL.md` are built from `SKILL.md`. Don't edit
-them by hand. After changing `SKILL.md`, run:
+`SKILL.md` (the short version), `AGENTS.md`, `.cursor/rules/look-first.mdc` and the files in `skills/look-first/` are
+built from `LOOK-FIRST-FULL.md`. Don't edit them by hand. After changing `LOOK-FIRST-FULL.md`, run:
 
 ```bash
 python3 scripts/sync.py
@@ -80,7 +80,7 @@ The same checks run on every push and pull request. They need only Python 3:
 
 ```bash
 python3 .github/check.py          # the Short version stays under 1,500 characters
-python3 scripts/sync.py --check   # the copies match SKILL.md, translations share the install commands
+python3 scripts/sync.py --check   # the copies match LOOK-FIRST-FULL.md, translations share the install commands
 python3 scripts/check_links.py    # relative links and #anchors point somewhere real
 python3 evals/validate.py         # the eval prompts are valid
 ```

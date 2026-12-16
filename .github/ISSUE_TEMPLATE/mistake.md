@@ -13,7 +13,7 @@ labels: habits
 **What it should have done:**
 
 
-**Which habit would have stopped it?** (a section of SKILL.md, or "none yet")
+**Which habit would have stopped it?** (a section of LOOK-FIRST-FULL.md, or "none yet")
 
 
 **Tool and model** (if you know):

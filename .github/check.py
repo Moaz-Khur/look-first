@@ -1,7 +1,7 @@
 """Checks the promises the repository makes about its own files.
 
-The Short version stays under 1,500 characters (see README.md).
-The copies of SKILL.md are checked by scripts/sync.py --check.
+The Short version in LOOK-FIRST-FULL.md (and so in SKILL.md) stays under 1,500 characters (see README.md).
+The copies are checked by scripts/sync.py --check.
 
 Run it from the repository root: python .github/check.py
 """
@@ -17,12 +17,12 @@ def read(path):
 
 
 problems = []
-skill = read("SKILL.md")
+skill = read("LOOK-FIRST-FULL.md")
 
 heading = list(re.finditer(r"^#+ .*Short version", skill, re.M))
 block = re.search(r"```[a-z]*\n(.*?)```", skill[heading[-1].start():], re.S) if heading else None
 if block is None:
-    problems.append("SKILL.md has no Short version block.")
+    problems.append("LOOK-FIRST-FULL.md has no Short version block.")
 else:
     size = len(block.group(1).rstrip("\n"))
     if size >= LIMIT:

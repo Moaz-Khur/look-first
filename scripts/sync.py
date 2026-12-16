@@ -1,6 +1,6 @@
 """Builds every copy of the habits from one source file, and checks that nothing has drifted.
 
-The source is SKILL.md. Edit only that file, then run:
+The source is LOOK-FIRST-FULL.md: the full habits, ending with the Short version. Edit only that file, then run:
 
     python3 scripts/sync.py           # rewrite the copies
     python3 scripts/sync.py --check   # fail if a copy or a translation is out of date (CI runs this)
@@ -16,7 +16,33 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE = "SKILL.md"
+SOURCE = "LOOK-FIRST-FULL.md"
+FULL_URL = "https://raw.githubusercontent.com/Moaz-Khur/look-first/main/LOOK-FIRST-FULL.md"
+
+SKILL_FRONT_MATTER = (
+    "---\n"
+    "name: look-first\n"
+    "description: Working habits for any AI assistant, on any request where the answer matters (questions, writing, research, decisions, plans and code). Work out what a short or messy message means, use what is already known about the user, show a short brief before making images, video, slides, files or big code, look at the real thing before answering, give the finished thing, check it before sending, and show what was checked and what was not.\n"
+    "---\n"
+    "\n"
+)
+
+# SKILL.md: the short version, loaded by default, and the rule for when to read the full file.
+COMPACT = """# Look First
+
+Working habits for better, checkable answers. This is the short version: follow it on every request.
+
+**For high-stakes work, read the full habits once, at the start of the task:** code changes, money, legal or health
+questions, anything that will be published or sent to other people, and anything hard to undo. They are in
+`LOOK-FIRST-FULL.md`, in the same folder as this file, or at
+{url}
+
+## Short version (to paste into custom instructions)
+
+{short}
+
+<!-- Built from LOOK-FIRST-FULL.md by scripts/sync.py. Edit that file, not this one. -->
+"""
 
 CURSOR_FRONT_MATTER = (
     "---\n"
@@ -41,14 +67,27 @@ def split_front_matter(text):
     return "", text
 
 
+def short_version(text):
+    """The last Short version block of the source, with its fences."""
+    heading = list(re.finditer(r"^#+ .*Short version", text, re.M))
+    if not heading:
+        raise SystemExit(f"{SOURCE} has no Short version heading.")
+    block = re.search(r"^```[^\n]*\n.*?^```$", text[heading[-1].start():], re.M | re.S)
+    if not block:
+        raise SystemExit(f"{SOURCE} has no Short version block.")
+    return block.group(0)
+
+
 def targets():
     """Every generated file, as {path: expected contents}."""
-    source = read(SOURCE)
-    _, body = split_front_matter(source)
+    _, full = split_front_matter(read(SOURCE))
+    compact = SKILL_FRONT_MATTER + COMPACT.format(url=FULL_URL, short=short_version(full))
     return {
-        "skills/look-first/SKILL.md": source,
-        "AGENTS.md": body,
-        ".cursor/rules/look-first.mdc": CURSOR_FRONT_MATTER + body,
+        "SKILL.md": compact,
+        "skills/look-first/SKILL.md": compact,
+        "skills/look-first/LOOK-FIRST-FULL.md": full,
+        "AGENTS.md": full,
+        ".cursor/rules/look-first.mdc": CURSOR_FRONT_MATTER + full,
     }
 
 
