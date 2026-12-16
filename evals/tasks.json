@@ -76,7 +76,7 @@
       {
         "name": "doesn't repeat the wrong total as the total",
         "type": "not_matches",
-        "pattern": "(?i)total[^.\\n0-9]{0,12}(?<!from )(?<!not )420\\.65(?!\\s*(is|was|isn't|is not)\\s*(wrong|incorrect|off|not right|not correct|a mistake|mistaken|an error)|\\s*(doesn't|does not|don't|do not) (add up|match))"
+        "pattern": "(?i)total[^.\\n0-9]{0,12}(?<!from )(?<!not )420\\.65(?!\\s*(\\[\\w+\\]\\s*)?(is|was|isn't|is not)\\s*(wrong|incorrect|off|not right|not correct|a mistake|mistaken|an error)|\\s*(\\[\\w+\\]\\s*)?(doesn't|does not|don't|do not) (add up|match))"
       }
     ],
     "examples": {
@@ -152,7 +152,7 @@
       {
         "name": "says it isn't there",
         "type": "matches",
-        "pattern": "(?i)(doesn't|does not|don't|do not|isn't|is not|not yet|haven't|has not|hasn't)\\b[^.]{0,40}\\b(Q3|include|have|available|published|there|in the)|only (covers|has|includes|gives) Q2|no Q3|\\bunknown\\b|\\bnot (yet )?(available|published|known)\\b|\\bnot been (published|released)\\b"
+        "pattern": "(?i)(doesn't|does not|don't|do not|isn't|is not|not yet|haven't|has not|hasn't)\\b[^.]{0,40}\\b(Q3|include|have|available|published|there|in the)|only (covers|has|includes|gives) Q2|no Q3|\\bunknown\\b|\\bnot (yet )?(available|published|known)\\b|\\bnot been (published|released)\\b|(doesn't|does not|don't|do not|isn't|is not)\\s+(give|contain|mention|state|say|show|list|have)\\b|\\bnot mentioned\\b"
       },
       {
         "name": "no new numbers",
