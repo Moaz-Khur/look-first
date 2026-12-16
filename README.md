@@ -187,6 +187,7 @@ answer looks like for each kind of request, and a short section for coding agent
 | [`plugin.json`](plugin.json) + [`.agents/plugins/`](.agents/plugins) | Let Codex install this repository as a plugin. |
 | [`skills/look-first/SKILL.md`](skills/look-first/SKILL.md) | A copy of `SKILL.md` in the folder where Claude Code and Codex plugins look for skills. |
 | [`EXAMPLES.md`](EXAMPLES.md) | Before and after: the same everyday request answered without and with the habits. |
+| [`evals/`](evals) | 28 prompts for comparing answers with and without the habits. No results yet; runs are welcome. |
 | [`AGENTS.md`](AGENTS.md) | The same habits as an instruction file, for Codex and the many coding agents that read `AGENTS.md`. |
 | [`.claude-plugin/`](.claude-plugin) | Lets Claude Code install this repository as a plugin. |
 | [`gemini-extension.json`](gemini-extension.json) | Lets Gemini CLI install this repository as an extension. |

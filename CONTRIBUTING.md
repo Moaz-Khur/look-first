@@ -32,17 +32,23 @@ Add it to the end of `EXAMPLES.md`, in the same shape as the others:
 
 Keep it short, realistic and free of real names, companies and personal details.
 
-### 3. Report a mistake the habits don't cover
+### 3. Run the evals
+
+[`evals/`](evals) has a set of prompts for comparing answers with and without the habits. There are no results yet.
+Run them as described in [`evals/README.md`](evals/README.md) and share what you find, including mixed or negative
+results.
+
+### 4. Report a mistake the habits don't cover
 
 [Open an issue](https://github.com/Moaz-Khur/look-first/issues/new/choose) with what you asked, what the AI did,
 and which habit would have stopped it. Remove anything private first.
 
-### 4. Tell us how it worked in your tool
+### 5. Tell us how it worked in your tool
 
 Tried Look First in a chat app or coding agent? [Open an issue](https://github.com/Moaz-Khur/look-first/issues/new/choose)
 with the tool, how you installed it, and what changed. Install problems are especially useful.
 
-### 5. Change the habits themselves
+### 6. Change the habits themselves
 
 Edit only `SKILL.md`. Say in the pull request what went wrong without the change, ideally with a real example. Keep
 it general: rules for one tool or one company belong in your own copy, not here.
