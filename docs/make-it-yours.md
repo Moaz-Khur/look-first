@@ -67,6 +67,7 @@ of the file is enough:
 | [`.cursor/rules/look-first.mdc`](../.cursor/rules/look-first.mdc) | The full habits as a Cursor rule. |
 | [`LICENSE`](../LICENSE) | MIT: free to use, copy, change and share. |
 | [`assets/`](../assets) | The logo. |
+| [`.claude-plugin/icon.png`](../.claude-plugin/icon.png) | A square icon for plugin listings. |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | How to translate, add an example or report a mistake. |
 | [`CHANGELOG.md`](../CHANGELOG.md) | What changed in each version. |
 | [`docs/`](.) | All install options, how to know it is working, and making it yours. |

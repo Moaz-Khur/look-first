@@ -23,6 +23,9 @@ All notable changes to Look First are listed here. Versions follow the tags on t
   bar in every README.
 - `AGENTS.short.md`: the short version as a rules file (about 500 tokens), for a lighter `AGENTS.md` or Cursor rule.
   It is built by `scripts/sync.py`, and `--check` fails if it drifts.
+- A square icon for plugin listings (`.claude-plugin/icon.png`, with the SVG source beside it), referenced from
+  the Claude plugin manifest and the Codex plugin manifest.
+- `EXAMPLES.md`: a spreadsheet request with a wrong total.
 
 ## [1.1.0] - 2026-12-16
 
