@@ -4,7 +4,7 @@
 
 <h1 align="center">Look First</h1>
 
-<p align="center"><strong>Un fichier Markdown qui fait en sorte que n'importe quelle IA regarde avant de répondre et vous montre ce qu'elle a vérifié.</strong></p>
+<p align="center"><strong>Une IA audacieuse et honnête qui va droit au but.</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Moaz-Khur/look-first?style=flat" alt="License: MIT"></a>

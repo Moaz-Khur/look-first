@@ -4,7 +4,7 @@
 
 <h1 align="center">Look First</h1>
 
-<p align="center"><strong>One short file for any AI: it works from what you give it, says what it doesn't know, and shows you what it checked.</strong></p>
+<p align="center"><strong>A bold, honest AI that gets to the point.</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Moaz-Khur/look-first?style=flat" alt="License: MIT"></a>
